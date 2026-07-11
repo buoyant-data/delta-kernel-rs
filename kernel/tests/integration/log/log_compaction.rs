@@ -75,10 +75,6 @@ static COMPACTION_ACTIONS_SCHEMA: LazyLock<SchemaRef> = LazyLock::new(|| {
 #[case::partitioned_stats("data-skipping-partition-and-data-column", (0, 3), false,
     &[(0, "add"), (0, "metaData"), (0, "protocol"), (1, "add"),
       (2, "add"), (3, "add")])]
-#[cfg_attr(
-    not(feature = "declarative-plans"),
-    ignore = "log compaction disabled (#2337)"
-)]
 fn compaction_matches_existing_compaction_intervals(
     #[case] table: &str,
     #[case] interval: (Version, Version),
@@ -168,10 +164,6 @@ fn compaction_matches_existing_compaction_intervals(
 #[case::tail(1)]
 #[case::after_seed(2)]
 #[tokio::test]
-#[cfg_attr(
-    not(feature = "declarative-plans"),
-    ignore = "log compaction disabled (#2337)"
-)]
 async fn action_reconciliation_round_trip(
     #[case] start: Version,
     #[values(None, Some(0), Some(i64::MAX))] deletion_timestamp: Option<i64>,

@@ -1,7 +1,6 @@
 //! # Log Compaction
 //!
-//! **NOTE:** Compaction reads are supported. With `declarative-plans`, use `Snapshot::compact_log`
-//! for writes. The imperative writer remains disabled (#2337).
+//! Log compaction is enabled for reads and writes.
 //!
 //! This module provides an API for writing log compaction files that aggregate
 //! multiple commit JSON files into single compacted files. This improves performance

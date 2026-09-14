@@ -386,10 +386,6 @@ impl RetentionCalculator for CheckpointWriter {
 impl CheckpointWriter {
     /// Creates a new [`CheckpointWriter`] for the given snapshot.
     pub(crate) fn try_new(snapshot: SnapshotRef, engine: &dyn Engine) -> Result<Self> {
-        snapshot
-            .table_configuration()
-            .ensure_read_write_supported()?;
-
         ensure_standalone_checkpoint_supported(snapshot.table_configuration())?;
 
         // We disallow checkpointing if the Snapshot is not published. If we didn't, this could

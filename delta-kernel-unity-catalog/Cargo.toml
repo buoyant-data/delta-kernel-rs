@@ -25,7 +25,7 @@ declarative-plans = ["delta_kernel/declarative-plans"]
 integration-test = []
 
 [dependencies]
-delta_kernel = { path = "../kernel", version = "0.32.0", features = ["internal-api"] }
+delta_kernel = { package = "buoyant_kernel", path = "../kernel", version = "0.32.0", features = ["internal-api"] }
 unity-catalog-delta-client-api = { path = "../unity-catalog-delta-client-api", version = "0.1.0" }
 serde_json = "1.0"
 thiserror = "2"
@@ -34,8 +34,8 @@ tracing = "0.1"
 url = "2"
 
 [dev-dependencies]
-delta_kernel = { path = "../kernel", features = ["default-engine-base", "test-utils", "internal-api"] }
-delta_kernel_default_engine = { path = "../default-engine", features = ["rustls"] }
+delta_kernel = { package = "buoyant_kernel", path = "../kernel", features = ["default-engine-base", "test-utils", "internal-api"] }
+delta_kernel_default_engine = { package = "buoyant_kernel_engine", path = "../default-engine", features = ["rustls"] }
 unity-catalog-delta-rest-client = { path = "../unity-catalog-delta-rest-client", features = ["test-utils"] }
 unity-catalog-delta-client-api = { path = "../unity-catalog-delta-client-api", features = ["test-utils"] }
 test_utils = { path = "../test-utils" }

@@ -528,6 +528,7 @@ pub trait RowVisitor {
 /// work is in the [`EngineData::visit_rows`] method. See the docs for that method for more details.
 /// With `declarative-plans`, use `EngineData::is_null` to inspect struct nullability.
 /// ```rust
+/// # use buoyant_kernel as delta_kernel;
 /// # use std::any::Any;
 /// # use delta_kernel::KernelResult;
 /// # use delta_kernel::engine_data::{RowVisitor, EngineData, GetData};

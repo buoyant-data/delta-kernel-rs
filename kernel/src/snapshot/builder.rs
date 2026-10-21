@@ -30,6 +30,7 @@ pub struct FromSnapshot;
 /// # Example
 ///
 /// ```no_run
+/// # use buoyant_kernel as delta_kernel;
 /// # use delta_kernel::{Snapshot, Engine};
 /// # fn example(engine: &dyn Engine) -> delta_kernel::Result<()> {
 /// let table_root = "file:///path/to/table/";

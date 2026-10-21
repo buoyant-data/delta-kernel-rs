@@ -6,6 +6,7 @@ use std::collections::HashMap;
 use std::io::Cursor;
 use std::sync::Arc;
 
+use buoyant_kernel as delta_kernel;
 use delta_kernel::Snapshot;
 use delta_kernel::arrow::array::{Array, RecordBatch, StructArray, new_null_array};
 use delta_kernel::arrow::compute::{cast, concat_batches};

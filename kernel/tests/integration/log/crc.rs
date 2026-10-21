@@ -6,6 +6,7 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 #[cfg(feature = "internal-api")]
+use buoyant_kernel as delta_kernel;
 use delta_kernel::LogPath;
 use delta_kernel::arrow::array::{ArrayRef, Int32Array, RecordBatch, StringArray};
 use delta_kernel::checkpoint::{CheckpointSpec, V2CheckpointConfig};

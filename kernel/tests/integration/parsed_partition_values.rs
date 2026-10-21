@@ -4,6 +4,7 @@ use std::fs::File;
 use std::sync::Arc;
 
 use chrono::{DateTime, NaiveDateTime};
+use buoyant_kernel as delta_kernel;
 use delta_kernel::arrow::array::{
     Array, BinaryArray, BooleanArray, Int32Array, RecordBatch, StringArray, StructArray,
     TimestampMicrosecondArray,

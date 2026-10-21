@@ -3,6 +3,7 @@
 //! Empty compactions and checkpoints fall back to individual commits. Empty commits contribute no
 //! actions, and empty CRC files do not prevent snapshot loading.
 
+use buoyant_kernel as delta_kernel;
 use delta_kernel::Snapshot;
 use delta_kernel::object_store::ObjectStoreExt as _;
 use delta_kernel::schema::{SchemaRef, schema_ref};

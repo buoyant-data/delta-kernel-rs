@@ -1,5 +1,6 @@
 //! Reader-side behavior for ANSI interval columns.
 
+use buoyant_kernel as delta_kernel;
 use delta_kernel::Snapshot;
 use delta_kernel::schema::{DataType, schema_ref};
 use test_utils::{create_table, engine_store_setup};

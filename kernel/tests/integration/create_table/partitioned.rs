@@ -4,6 +4,7 @@
 
 use std::error::Error as _;
 
+use buoyant_kernel as delta_kernel;
 use delta_kernel::committer::FileSystemCommitter;
 use delta_kernel::expressions::ColumnName;
 use delta_kernel::schema::{ArrayType, DataType, MapType, schema_ref};

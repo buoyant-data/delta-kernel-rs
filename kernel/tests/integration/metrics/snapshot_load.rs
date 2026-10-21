@@ -8,6 +8,7 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 #[cfg(feature = "internal-api")]
+use buoyant_kernel as delta_kernel;
 use delta_kernel::LogPath;
 use delta_kernel::arrow::array::Int32Array;
 use delta_kernel::committer::FileSystemCommitter;

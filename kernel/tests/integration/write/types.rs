@@ -3,6 +3,7 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
+use buoyant_kernel as delta_kernel;
 use delta_kernel::arrow::array::{
     Array, ArrayRef, BinaryArray, Int32Array, Int32Builder, ListArray, ListBuilder, StringArray,
     StringBuilder, StructArray, TimestampMicrosecondArray, new_null_array,

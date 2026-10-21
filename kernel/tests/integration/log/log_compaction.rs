@@ -1,6 +1,7 @@
 use std::io::Cursor;
 use std::sync::{Arc, LazyLock};
 
+use buoyant_kernel as delta_kernel;
 use delta_kernel::actions::{Metadata, Protocol, get_commit_schema};
 use delta_kernel::arrow::compute::{concat_batches, filter_record_batch, is_not_null};
 use delta_kernel::arrow::datatypes::Schema as ArrowSchema;

@@ -6,6 +6,7 @@
 
 use std::sync::Arc;
 
+use buoyant_kernel as delta_kernel;
 use delta_kernel::committer::FileSystemCommitter;
 use delta_kernel::schema::{StructType, schema_ref};
 use delta_kernel::snapshot::Snapshot;

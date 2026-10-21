@@ -2,6 +2,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
+use buoyant_kernel as delta_kernel;
 use delta_kernel::Snapshot;
 use delta_kernel::metrics::{MetricEvent, MetricsReporter, WithMetricsReporterLayer as _};
 use test_utils::delta_kernel_default_engine::DefaultEngineBuilder;

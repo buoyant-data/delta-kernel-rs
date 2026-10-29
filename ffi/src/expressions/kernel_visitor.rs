@@ -389,6 +389,27 @@ pub extern "C" fn visit_expression_literal_timestamp(
     wrap_expression(state, lit(Scalar::Timestamp(value)))
 }
 
+#[cfg(feature = "nanosecond-timestamps")]
+/// visit a timestamp literal expression 'value' (i64 representing nanoseconds since unix epoch)
+#[no_mangle]
+pub extern "C" fn visit_expression_literal_timestamp_nanos(
+    state: &mut KernelExpressionVisitorState,
+    value: i64,
+) -> usize {
+    wrap_expression(state, Expression::literal(Scalar::TimestampNanos(value)))
+}
+
+#[cfg(feature = "nanosecond-timestamps")]
+/// visit a timestamp literal expression 'value' (i64 representing nanoseconds since
+/// unix epoch, with no timezone)
+#[no_mangle]
+pub extern "C" fn visit_expression_literal_timestamp_nanos_ntz(
+    state: &mut KernelExpressionVisitorState,
+    value: i64,
+) -> usize {
+    wrap_expression(state, Expression::literal(Scalar::TimestampNanosNtz(value)))
+}
+
 /// visit a timestamp_ntz literal expression 'value' (i64 representing microseconds since unix
 /// epoch)
 #[unsafe(no_mangle)]

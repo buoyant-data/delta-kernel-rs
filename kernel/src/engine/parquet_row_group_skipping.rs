@@ -215,6 +215,18 @@ fn extract_min_scalar(data_type: &DataType, column: &ColumnChunkMetaData) -> Opt
         ),
         (PrimitiveType::TimestampNtz, Statistics::Int32(s)) => timestamp_from_date(s.min_opt())?,
         (PrimitiveType::TimestampNtz, _) => return None, // TODO: Int96 timestamps
+        #[cfg(feature = "nanosecond-timestamps")]
+        (PrimitiveType::TimestampNanos, Statistics::Int64(s)) => {
+            Scalar::TimestampNanos(timestamp_stat_as_nanos(*s.min_opt()?, column.column_descr())?)
+        }
+        #[cfg(feature = "nanosecond-timestamps")]
+        (PrimitiveType::TimestampNanos, _) => return None,
+        #[cfg(feature = "nanosecond-timestamps")]
+        (PrimitiveType::TimestampNanosNtz, Statistics::Int64(s)) => {
+            Scalar::TimestampNanosNtz(timestamp_stat_as_nanos(*s.min_opt()?, column.column_descr())?)
+        }
+        #[cfg(feature = "nanosecond-timestamps")]
+        (PrimitiveType::TimestampNanosNtz, _) => return None,
         (PrimitiveType::IntervalYearMonth(_) | PrimitiveType::IntervalDayTime(_), _) => {
             return None;
         }
@@ -270,6 +282,18 @@ fn extract_max_scalar(data_type: &DataType, column: &ColumnChunkMetaData) -> Opt
         ),
         (PrimitiveType::TimestampNtz, Statistics::Int32(s)) => timestamp_from_date(s.max_opt())?,
         (PrimitiveType::TimestampNtz, _) => return None, // TODO: Int96 timestamps
+        #[cfg(feature = "nanosecond-timestamps")]
+        (PrimitiveType::TimestampNanos, Statistics::Int64(s)) => {
+            Scalar::TimestampNanos(timestamp_stat_as_nanos(*s.max_opt()?, column.column_descr())?)
+        }
+        #[cfg(feature = "nanosecond-timestamps")]
+        (PrimitiveType::TimestampNanos, _) => return None,
+        #[cfg(feature = "nanosecond-timestamps")]
+        (PrimitiveType::TimestampNanosNtz, Statistics::Int64(s)) => {
+            Scalar::TimestampNanosNtz(timestamp_stat_as_nanos(*s.max_opt()?, column.column_descr())?)
+        }
+        #[cfg(feature = "nanosecond-timestamps")]
+        (PrimitiveType::TimestampNanosNtz, _) => return None,
         (PrimitiveType::IntervalYearMonth(_) | PrimitiveType::IntervalDayTime(_), _) => {
             return None;
         }
@@ -395,6 +419,27 @@ fn timestamp_from_date(days: Option<&i32>) -> Option<Scalar> {
     let timestamp = DateTime::UNIX_EPOCH.checked_add_days(Days::new(days))?;
     let timestamp = timestamp.signed_duration_since(DateTime::UNIX_EPOCH);
     Some(Scalar::TimestampNtz(timestamp.num_microseconds()?))
+}
+
+/// Converts an INT64 footer timestamp bound to the nanosecond value the reader returns.
+///
+/// Same contract as [`timestamp_stat_as_micros`], but without truncation.
+#[cfg(feature = "nanosecond-timestamps")]
+fn timestamp_stat_as_nanos(value: i64, column: &ColumnDescriptor) -> Option<i64> {
+    match column.logical_type_ref() {
+        Some(LogicalType::Timestamp(timestamp)) => match timestamp.unit {
+            TimeUnit::MILLIS => value.checked_mul(1_000_000),
+            TimeUnit::MICROS => value.checked_mul(1_000),
+            TimeUnit::NANOS => Some(value),
+        },
+        None => match column.converted_type() {
+            ConvertedType::TIMESTAMP_MILLIS => value.checked_mul(1_000_000),
+            ConvertedType::TIMESTAMP_MICROS => value.checked_mul(1_000),
+            ConvertedType::NONE => Some(value),
+            _ => None,
+        },
+        Some(_) => None,
+    }
 }
 
 /// Converts an INT64 footer timestamp bound to the microsecond value the reader returns.
@@ -594,18 +639,23 @@ impl ParquetStatsProvider for CheckpointRowGroupFilter<'_> {
 
 /// Adjusts a max stat value to account for millisecond truncation in JSON-serialized stats.
 /// `stats_parsed` inherits from JSON stats which truncate timestamps to millisecond precision:
-/// `stored_max <= actual_max <= stored_max + 999us`. Adding 999us ensures we never falsely
-/// prune files whose actual max exceeds the truncated value. Non-timestamp values pass through
-/// unchanged.
+/// `stored_max <= actual_max <= stored_max + max_gap`. Adding the maximum possible truncation gap
+/// ensures we never falsely prune files whose actual max exceeds the truncated value. The gap is
+/// one millisecond minus one unit, expressed in each type's resolution: 999us for microsecond
+/// timestamps, 999_999ns for nanosecond timestamps. Non-timestamp values pass through unchanged.
 ///
 /// See also [`DataSkippingPredicateCreator::adjust_scalar_for_max_stat_truncation`] in
 /// `scan/data_skipping.rs`, which handles the same truncation issue from the predicate side
-/// (subtracting 999us from the comparison value instead of adding to the stat).
+/// (subtracting the gap from the comparison value instead of adding to the stat).
 #[allow(dead_code)]
 fn adjust_stats_for_truncation(val: Scalar) -> Scalar {
     match val {
         Scalar::Timestamp(us) => Scalar::Timestamp(us.saturating_add(999)),
         Scalar::TimestampNtz(us) => Scalar::TimestampNtz(us.saturating_add(999)),
+        #[cfg(feature = "nanosecond-timestamps")]
+        Scalar::TimestampNanos(ns) => Scalar::TimestampNanos(ns.saturating_add(999_999)),
+        #[cfg(feature = "nanosecond-timestamps")]
+        Scalar::TimestampNanosNtz(ns) => Scalar::TimestampNanosNtz(ns.saturating_add(999_999)),
         other => other,
     }
 }

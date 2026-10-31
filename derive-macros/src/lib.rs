@@ -820,7 +820,7 @@ fn struct_data_decoder(
 ///
 /// ```
 /// mod first {
-///     use delta_kernel_derive::pub_macro;
+///     use buoyant_kernel_derive::pub_macro;
 ///
 ///     #[pub_macro]
 ///     macro_rules! identity {
@@ -829,7 +829,7 @@ fn struct_data_decoder(
 /// }
 ///
 /// mod second {
-///     use delta_kernel_derive::pub_macro;
+///     use buoyant_kernel_derive::pub_macro;
 ///
 ///     #[pub_macro]
 ///     macro_rules! identity {

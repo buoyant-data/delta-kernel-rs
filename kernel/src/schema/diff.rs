@@ -34,6 +34,7 @@ use super::{
 use crate::expressions::joined_column_name;
 
 /// Represents the difference between two schemas
+#[internal_api]
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) struct SchemaDiff {
     /// Fields that were added in the new schema. A common field whose parent changed to a new
@@ -52,28 +53,31 @@ pub(crate) struct SchemaDiff {
 
 /// A field, at any nesting level, that exists in only one of the two schemas: an added or a
 /// removed field.
+#[internal_api]
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) struct UnmatchedField {
     /// The field that was added or removed
-    pub(crate) field: StructField,
+    pub field: StructField,
     /// The path to this field (e.g., column_name!("user.address.street"))
-    pub(crate) path: ColumnName,
+    pub path: ColumnName,
 }
 
 /// Represents an update to a field between two schema versions
+#[internal_api]
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) struct UpdatedField {
     /// The field as it existed in the original schema
-    pub(crate) before: StructField,
+    pub before: StructField,
     /// The field as it exists in the new schema
-    pub(crate) after: StructField,
+    pub after: StructField,
     /// The path to this field (e.g., column_name!("user.address.street"))
-    pub(crate) path: ColumnName,
+    pub path: ColumnName,
     /// The kinds of changes that occurred (can be multiple, e.g. renamed + nullability changed)
-    pub(crate) changes: Vec<FieldChangeKind>,
+    pub changes: Vec<FieldChangeKind>,
 }
 
 /// The kinds of changes that can occur to a field
+#[internal_api]
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) enum FieldChangeKind {
     /// Field was renamed (logical name changed, but field ID stayed the same)
@@ -95,6 +99,7 @@ pub(crate) enum FieldChangeKind {
 }
 
 /// Errors that can occur during schema diffing
+#[internal_api]
 #[derive(Debug, thiserror::Error)]
 pub(crate) enum SchemaDiffError {
     #[error("Field at path '{path}' is missing column mapping ID")]
@@ -122,6 +127,7 @@ pub(crate) enum SchemaDiffError {
 
 impl SchemaDiff {
     /// Compute the difference between two schemas using field IDs
+    #[internal_api]
     pub(crate) fn try_new(
         before: &StructType,
         after: &StructType,
@@ -131,6 +137,7 @@ impl SchemaDiff {
 
     #[cfg_attr(not(test), allow(dead_code))]
     /// Returns true if there are no differences between the schemas
+    #[internal_api]
     pub(crate) fn is_empty(&self) -> bool {
         self.added_fields.is_empty()
             && self.removed_fields.is_empty()
@@ -139,6 +146,7 @@ impl SchemaDiff {
 
     #[cfg_attr(not(test), allow(dead_code))]
     /// Returns the total number of changes
+    #[internal_api]
     pub(crate) fn change_count(&self) -> usize {
         self.added_fields.len() + self.removed_fields.len() + self.updated_fields.len()
     }
@@ -146,12 +154,14 @@ impl SchemaDiff {
     #[cfg_attr(not(test), allow(dead_code))]
     /// Returns true if the diff has an added non-nullable field, or an update with a breaking
     /// change (see `is_breaking_change`).
+    #[internal_api]
     pub(crate) fn has_breaking_changes(&self) -> bool {
         self.breaking_changes
     }
 
     #[cfg_attr(not(test), allow(dead_code))]
     /// Get all changes at the top level only (fields with path length of 1)
+    #[internal_api]
     pub(crate) fn top_level_changes(
         &self,
     ) -> (
@@ -179,6 +189,7 @@ impl SchemaDiff {
 
     #[cfg_attr(not(test), allow(dead_code))]
     /// Get all changes at nested levels only (fields with path length > 1)
+    #[internal_api]
     pub(crate) fn nested_changes(
         &self,
     ) -> (

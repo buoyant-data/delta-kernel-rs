@@ -1087,7 +1087,8 @@ impl Snapshot {
         err,
         fields(report, operation_id = %MetricId::new(), from_cache, found)
     )]
-    fn get_app_id_version(
+    #[internal_api]
+    pub(crate) fn get_app_id_version(
         &self,
         application_id: &str,
         engine: &dyn Engine,
@@ -1180,7 +1181,8 @@ impl Snapshot {
     /// configuration for the domain, or None if the domain does not exist.
     ///
     /// Note that this method performs log replay (fetches and processes metadata from storage).
-    fn get_domain_metadata(
+    #[internal_api]
+    pub(crate) fn get_domain_metadata(
         &self,
         domain: &str,
         engine: &dyn Engine,
@@ -1461,7 +1463,8 @@ impl Snapshot {
     /// - `Ok(None)` - ICT is not enabled
     /// - `Err(...)` - ICT is enabled but cannot be read, or enablement version is invalid
     #[instrument(parent = &self.span, name = "snap.get_ict", skip_all, err)]
-    fn get_in_commit_timestamp(&self, engine: &dyn Engine) -> KernelResult<Option<i64>> {
+    #[internal_api]
+    pub(crate) fn get_in_commit_timestamp(&self, engine: &dyn Engine) -> KernelResult<Option<i64>> {
         // Get ICT enablement info and check if we should read ICT for this version
         let enablement = self
             .table_configuration()

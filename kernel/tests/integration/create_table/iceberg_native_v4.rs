@@ -3,6 +3,7 @@
 
 use std::collections::HashSet;
 
+use buoyant_kernel as delta_kernel;
 use delta_kernel::FileMeta;
 use delta_kernel::committer::FileSystemCommitter;
 use delta_kernel::schema::schema_ref;

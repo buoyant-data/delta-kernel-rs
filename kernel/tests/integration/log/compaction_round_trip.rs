@@ -1,6 +1,7 @@
 use std::num::NonZero;
 use std::sync::Arc;
 
+use buoyant_kernel as delta_kernel;
 use delta_kernel::actions::Protocol;
 use delta_kernel::arrow::util::pretty::pretty_format_batches;
 use delta_kernel::commit_range::{CommitRange, DeltaAction};

@@ -3445,8 +3445,8 @@ mod tests {
     /// and a connector that encrypts its files acknowledges that to proceed.
     #[cfg(feature = "parquet-encryption-in-dev")]
     #[test]
-    fn create_table_as_select_requires_encryption_acknowledgement() -> KernelResult<()> {
-        let tempdir = tempfile::tempdir()?;
+    fn create_table_as_select_requires_encryption_acknowledgement() -> Result<()> {
+        let tempdir = tempfile::tempdir().map_err(KernelError::from)?;
         let engine = SyncEngine::new();
         let mut txn = create_table(
             tempdir.path().to_string_lossy(),

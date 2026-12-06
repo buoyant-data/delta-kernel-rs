@@ -391,7 +391,7 @@ pub extern "C" fn visit_expression_literal_timestamp(
 
 #[cfg(feature = "nanosecond-timestamps")]
 /// visit a timestamp literal expression 'value' (i64 representing nanoseconds since unix epoch)
-#[no_mangle]
+#[unsafe(no_mangle)]
 pub extern "C" fn visit_expression_literal_timestamp_nanos(
     state: &mut KernelExpressionVisitorState,
     value: i64,
@@ -402,7 +402,7 @@ pub extern "C" fn visit_expression_literal_timestamp_nanos(
 #[cfg(feature = "nanosecond-timestamps")]
 /// visit a timestamp literal expression 'value' (i64 representing nanoseconds since
 /// unix epoch, with no timezone)
-#[no_mangle]
+#[unsafe(no_mangle)]
 pub extern "C" fn visit_expression_literal_timestamp_nanos_ntz(
     state: &mut KernelExpressionVisitorState,
     value: i64,

@@ -2001,7 +2001,10 @@ mod tests {
             (ENCRYPTION_COLUMN_KEYS.to_string(), "pii:ssn".to_string()),
         ]);
         let schema = schema! { nullable "ssn": STRING };
-        let mut validated = validate_extract_table_features_and_properties(properties).unwrap();
+        let mut validated = validate_extract_table_features_and_properties(vec![properties
+            .into_iter()
+            .collect()])
+        .unwrap();
         maybe_enable_parquet_encryption(&schema, ColumnMappingMode::None, &[], &[], &mut validated)
             .unwrap();
         assert_eq!(validated.properties.len(), 5);
@@ -2015,7 +2018,8 @@ mod tests {
         );
 
         // No encryption property: nothing is enabled.
-        let mut validated = validate_extract_table_features_and_properties(HashMap::new()).unwrap();
+        let mut validated =
+            validate_extract_table_features_and_properties(vec![vec![]]).unwrap();
         maybe_enable_parquet_encryption(&schema, ColumnMappingMode::None, &[], &[], &mut validated)
             .unwrap();
         assert!(validated.reader_features.is_empty());
@@ -2142,7 +2146,9 @@ mod tests {
         if mode != ColumnMappingMode::None {
             properties.insert(COLUMN_MAPPING_MODE.to_string(), "name".to_string());
         }
-        let mut validated = validate_extract_table_features_and_properties(properties).unwrap();
+        let mut validated =
+            validate_extract_table_features_and_properties(vec![properties.into_iter().collect()])
+                .unwrap();
         let (effective_schema, effective_mode) =
             maybe_apply_column_mapping_for_table_create(&schema, &mut validated).unwrap();
         assert_eq!(effective_mode, mode);
@@ -2191,7 +2197,7 @@ mod tests {
             "footer-key".to_string(),
         )]);
         assert_result_error_with_message(
-            validate_extract_table_features_and_properties(properties),
+            validate_extract_table_features_and_properties(vec![properties.into_iter().collect()]),
             "Setting delta property 'delta.encryption.footer_key' is not supported",
         );
         let properties = HashMap::from([(
@@ -2199,7 +2205,7 @@ mod tests {
             "supported".to_string(),
         )]);
         assert_result_error_with_message(
-            validate_extract_table_features_and_properties(properties),
+            validate_extract_table_features_and_properties(vec![properties.into_iter().collect()]),
             "Enabling feature 'parquetEncryption-dev' via 'delta.feature.parquetEncryption-dev' is not supported",
         );
     }

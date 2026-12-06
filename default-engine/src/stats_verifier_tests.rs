@@ -16,7 +16,7 @@ mod tests {
         LargeStringArray, PrimitiveArray, RecordBatch, StringArray, StringViewArray, StructArray,
     };
     #[cfg(feature = "nanosecond-timestamps")]
-    use crate::arrow::array::TimestampNanosecondArray;
+    use delta_kernel::arrow::array::TimestampNanosecondArray;
     use delta_kernel::arrow::datatypes::{
         DataType as ArrowDataType, Field as ArrowField, Fields, Schema as ArrowSchema,
     };

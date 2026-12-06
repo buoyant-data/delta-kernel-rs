@@ -7,6 +7,7 @@
 
 use std::sync::Arc;
 
+use buoyant_kernel as delta_kernel;
 use delta_kernel::KernelResult;
 use delta_kernel::committer::FileSystemCommitter;
 use delta_kernel::schema::{ArrayType, DataType, MapType, StructField, StructType, schema_ref};

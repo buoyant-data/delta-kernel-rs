@@ -2,6 +2,7 @@ use std::collections::HashMap;
 use std::fmt::Debug;
 use std::sync::Arc;
 
+use buoyant_kernel as delta_kernel;
 use delta_kernel::arrow::array::{ArrayRef, Int32Array, RecordBatch, StringArray, StructArray};
 use delta_kernel::arrow::buffer::NullBuffer;
 use delta_kernel::delta_kernel_derive::{

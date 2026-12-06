@@ -28,6 +28,8 @@
 
 use std::collections::{HashMap, HashSet};
 
+use delta_kernel_derive::internal_api;
+
 use super::{
     ColumnMetadataKey, ColumnName, DataType, MetadataKey, MetadataValue, StructField, StructType,
 };

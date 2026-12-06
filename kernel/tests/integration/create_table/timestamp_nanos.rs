@@ -15,7 +15,7 @@ use delta_kernel::table_features::{
     TABLE_FEATURES_MIN_WRITER_VERSION,
 };
 use delta_kernel::transaction::create_table::create_table;
-use delta_kernel::KernelResult as DeltaResult;
+use delta_kernel::Result as DeltaResult;
 use test_utils::{
     cm_properties, multiple_nanots_ntz_schema, multiple_nanots_schema, nested_nanots_ntz_schema,
     nested_nanots_schema, test_table_setup, top_level_nanots_ntz_schema, top_level_nanots_schema,

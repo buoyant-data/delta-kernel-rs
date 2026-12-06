@@ -1,5 +1,6 @@
 use std::fmt::Debug;
 
+use buoyant_kernel as delta_kernel;
 use delta_kernel::arrow::array::{ArrayRef, RecordBatch, new_null_array};
 use delta_kernel::arrow::datatypes::DataType as ArrowDataType;
 use delta_kernel::delta_kernel_derive::{

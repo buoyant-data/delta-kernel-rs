@@ -91,7 +91,7 @@ struct ReadLayer(Arc<Mutex<Vec<ReadEvent>>>);
 impl<S: Subscriber> Layer<S> for ReadLayer {
     fn enabled(&self, metadata: &tracing::Metadata<'_>, _: Context<'_, S>) -> bool {
         metadata.name() == "json_read_finished"
-            && metadata.target() == "delta_kernel::metrics::metered_json"
+            && metadata.target().ends_with("metrics::metered_json")
     }
 
     fn on_event(&self, event: &Event<'_>, _: Context<'_, S>) {

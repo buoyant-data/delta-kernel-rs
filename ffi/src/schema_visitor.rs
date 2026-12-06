@@ -727,26 +727,26 @@ fn visit_field_geography_impl(
 /// # Safety
 ///
 /// Caller is responsible for providing a valid `state`, `name` slice with valid UTF-8 data,
-/// and `allocate_error` function pointer. When non-null, `metadata` must point to a valid
+/// and `error_allocators` pointer. When non-null, `metadata` must point to a valid
 /// descriptor and callback.
-#[no_mangle]
+#[unsafe(no_mangle)]
 pub unsafe extern "C" fn visit_field_timestamp_nanos(
     state: &mut KernelSchemaVisitorState,
     name: KernelStringSlice,
     nullable: bool,
     metadata: *const EngineMetadata,
-    allocate_error: AllocateErrorFn,
+    error_allocators: *const ErrorAllocators,
 ) -> ExternResult<usize> {
     let name_str = unsafe { TryFromStringSlice::try_from_slice(&name) };
     let metadata = visit_engine_metadata(unsafe { metadata.as_ref() });
-    visit_field_primitive_impl(
+    let result = visit_field_primitive_impl(
         state,
         name_str,
         PrimitiveType::TimestampNanos,
         nullable,
         metadata,
-    )
-    .into_extern_result(&allocate_error)
+    );
+    unsafe { result.into_extern_result(&*error_allocators) }
 }
 
 #[cfg(feature = "nanosecond-timestamps")]
@@ -755,26 +755,26 @@ pub unsafe extern "C" fn visit_field_timestamp_nanos(
 /// # Safety
 ///
 /// Caller is responsible for providing a valid `state`, `name` slice with valid UTF-8 data,
-/// and `allocate_error` function pointer. When non-null, `metadata` must point to a valid
+/// and `error_allocators` pointer. When non-null, `metadata` must point to a valid
 /// descriptor and callback.
-#[no_mangle]
+#[unsafe(no_mangle)]
 pub unsafe extern "C" fn visit_field_timestamp_nanos_ntz(
     state: &mut KernelSchemaVisitorState,
     name: KernelStringSlice,
     nullable: bool,
     metadata: *const EngineMetadata,
-    allocate_error: AllocateErrorFn,
+    error_allocators: *const ErrorAllocators,
 ) -> ExternResult<usize> {
     let name_str = unsafe { TryFromStringSlice::try_from_slice(&name) };
     let metadata = visit_engine_metadata(unsafe { metadata.as_ref() });
-    visit_field_primitive_impl(
+    let result = visit_field_primitive_impl(
         state,
         name_str,
         PrimitiveType::TimestampNanosNtz,
         nullable,
         metadata,
-    )
-    .into_extern_result(&allocate_error)
+    );
+    unsafe { result.into_extern_result(&*error_allocators) }
 }
 
 /// Visit a decimal field. Decimal fields store fixed-precision decimal numbers with specified

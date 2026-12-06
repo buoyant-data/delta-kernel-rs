@@ -1,5 +1,6 @@
 use std::sync::Arc;
 
+use buoyant_kernel as delta_kernel;
 use delta_kernel::Snapshot;
 use delta_kernel::arrow::array::{Array, ArrayRef, AsArray, Int32Array, RecordBatch, StructArray};
 use delta_kernel::arrow::buffer::NullBuffer;

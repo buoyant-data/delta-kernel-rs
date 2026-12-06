@@ -1,6 +1,7 @@
 //! Integration tests for the `checkConstraints` writer feature: constraint discovery on `Snapshot`
 //! and `Transaction`, and the `ack_check_constraints` gate on commits and `write_state`.
 
+use buoyant_kernel as delta_kernel;
 use delta_kernel::committer::FileSystemCommitter;
 use delta_kernel::object_store::local::LocalFileSystem;
 use delta_kernel::schema::{DataType, StructField, schema_ref};

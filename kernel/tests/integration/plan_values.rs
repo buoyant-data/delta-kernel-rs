@@ -4,6 +4,7 @@ use std::collections::HashMap;
 use std::fmt::Debug;
 use std::sync::{Arc, LazyLock};
 
+use buoyant_kernel as delta_kernel;
 use delta_kernel::arrow::array::{
     Array, ArrayRef, Int32Array, ListArray, MapBuilder, MapFieldNames, RecordBatch, StringArray,
     StringBuilder, new_null_array,

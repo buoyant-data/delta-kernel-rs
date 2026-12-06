@@ -7,6 +7,7 @@
 //!
 //! ```rust
 //! # #![cfg(feature = "internal-api")]
+//! # use buoyant_kernel as delta_kernel;
 //! use delta_kernel::delta_kernel_derive::{IntoStructData, ToSchema, TryFromStructData};
 //! use delta_kernel::expressions::{StructData, TryFromStructRows};
 //!

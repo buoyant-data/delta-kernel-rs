@@ -4,6 +4,7 @@
 ///
 /// ```compile_fail,E0599
 /// # use buoyant_kernel as delta_kernel;
+/// # use buoyant_kernel as delta_kernel;
 /// use delta_kernel::engine_data::FilteredEngineData;
 /// use delta_kernel::transaction::{CreateTable, Transaction};
 ///
@@ -16,6 +17,7 @@ pub struct CreateRemove;
 /// An execution-mode bound does not provide the imperative commit API.
 ///
 /// ```compile_fail,E0599
+/// # use buoyant_kernel as delta_kernel;
 /// # use buoyant_kernel as delta_kernel;
 /// use delta_kernel::transaction::{ExecutionMode, UpdateTable, Transaction};
 /// use delta_kernel::Engine;
@@ -118,6 +120,7 @@ pub struct ImperativeCommit;
 /// Builder entry points default to imperative transactions without an explicit mode selection.
 ///
 /// ```no_run
+/// # use buoyant_kernel as delta_kernel;
 /// use delta_kernel::committer::FileSystemCommitter;
 /// use delta_kernel::schema::SchemaRef;
 /// use delta_kernel::snapshot::SnapshotRef;

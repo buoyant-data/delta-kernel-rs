@@ -68,6 +68,7 @@ use delta_kernel_derive::pub_macro;
 /// Macro and crate imports can be aliased:
 ///
 /// ```
+/// # use buoyant_kernel as delta_kernel;
 /// use buoyant_kernel as kernel;
 /// use kernel::expressions::{expr as kernel_expr, null_lit, Expression};
 /// use kernel::schema::DataType;
@@ -85,6 +86,7 @@ use delta_kernel_derive::pub_macro;
 /// Structs can nest and compose with COALESCE:
 ///
 /// ```
+/// # use buoyant_kernel as delta_kernel;
 /// use delta_kernel::expressions::{col, expr, lit, Expression};
 ///
 /// assert_eq!(

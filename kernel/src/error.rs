@@ -130,6 +130,7 @@ pub type Result<T> = std::result::Result<T, Error>;
 /// `Box<dyn ResultIterator<T> + '_>` (borrowed).
 ///
 /// ```
+/// # use buoyant_kernel as delta_kernel;
 /// use delta_kernel::{Result, ResultIterator};
 ///
 /// fn values() -> impl ResultIterator<i32> {

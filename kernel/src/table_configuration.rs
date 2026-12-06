@@ -1267,6 +1267,7 @@ impl TableConfiguration {
     }
 
     /// Ensures Kernel supports both scanning and writing this table.
+    #[cfg(feature = "declarative-plans")]
     pub(crate) fn ensure_read_write_supported(&self) -> Result<()> {
         self.ensure_operation_supported(Operation::Scan)?;
         self.ensure_operation_supported(Operation::Write)

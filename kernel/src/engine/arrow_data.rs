@@ -3,7 +3,7 @@ use std::sync::Arc;
 
 use derive_more::From;
 use itertools::Itertools;
-use tracing::{debug, trace};
+use tracing::trace;
 
 use crate::arrow::array::cast::AsArray;
 #[cfg(feature = "nanosecond-timestamps")]

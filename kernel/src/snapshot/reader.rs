@@ -39,6 +39,7 @@ use crate::{CancellationTokenRef, Engine, KernelResult};
 /// nor its token, so callers can use different readers on the same snapshot.
 ///
 /// ```no_run
+/// # use buoyant_kernel as delta_kernel;
 /// # use delta_kernel::{CancellationTokenRef, Engine, KernelResult, Snapshot};
 /// # fn read_metadata(
 /// #     snapshot: &Snapshot,

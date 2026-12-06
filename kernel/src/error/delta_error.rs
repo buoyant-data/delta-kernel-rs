@@ -324,6 +324,7 @@ impl DeltaError {
     /// [`StdError::source`]. Such sources can only be borrowed, so they cannot be extracted.
     ///
     /// ```
+    /// # use buoyant_kernel as delta_kernel;
     /// use delta_kernel::{DeltaError, KernelError};
     ///
     /// let error = DeltaError::path_does_not_exist("table", Some(Box::new(KernelError::EmptyLog)));
@@ -359,6 +360,7 @@ impl DeltaError {
     /// that detected the missing table for downcasting through [`StdError::source`].
     ///
     /// ```
+    /// # use buoyant_kernel as delta_kernel;
     /// use delta_kernel::{DeltaError, DeltaErrorCondition};
     /// use std::error::Error as _;
     /// use std::io;

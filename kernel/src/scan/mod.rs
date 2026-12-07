@@ -1048,7 +1048,8 @@ impl ScanMetadata {
         self.partition_values_source
     }
 
-    fn try_new(
+    #[internal_api]
+    pub(crate) fn try_new(
         data: Box<dyn EngineData>,
         selection_vector: Vec<bool>,
         scan_file_transforms: Vec<Option<ExpressionRef>>,

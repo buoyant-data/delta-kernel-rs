@@ -55,7 +55,7 @@ serde_stacker = "0.1"
 stacker = "0.1"
 strum = { version = "0.28", features = ["derive"] }
 thiserror = "2"
-prost = { version = "0.13", optional = true }
+prost = { version = "0.14", optional = true }
 tracing = { version = "0.1", features = ["log"] }
 tracing-subscriber = "0.3"
 url = { version = "2", features = ["serde"] }
@@ -160,7 +160,7 @@ default-engine-base = [
 [build-dependencies]
 rustc_version = "0.4.1"
 # Proto codegen, only pulled in / run under the `declarative-plans` feature.
-prost-build = { version = "0.13", optional = true }
+prost-build = { version = "0.14", optional = true }
 # Prebuilt `protoc` for that codegen, only pulled in under the `vendored-protoc` feature.
 protoc-bin-vendored = { version = "3.2", optional = true }
 

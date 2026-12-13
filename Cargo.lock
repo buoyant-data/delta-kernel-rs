@@ -955,7 +955,7 @@ dependencies = [
  "hdfs-native 0.13.5",
  "hdfs-native-object-store 0.16.0",
  "indexmap",
- "itertools 0.14.0",
+ "itertools 0.15.0",
  "object_store 0.13.2",
  "object_store 0.14.2",
  "parquet 59.3.0",

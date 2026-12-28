@@ -2,6 +2,7 @@
 
 use std::sync::Arc;
 
+use buoyant_kernel as delta_kernel;
 use delta_kernel::committer::{CommitMetadata, CommitResponse, Committer, PublishMetadata};
 use delta_kernel::metrics::{MetricEvent, PublishOutcome, PublishPhaseOutcome, TableType};
 use delta_kernel::{

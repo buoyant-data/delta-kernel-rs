@@ -1052,7 +1052,9 @@ impl CommitInfo {
 ///
 /// [Iceberg V4 metadata RFC]: https://github.com/delta-io/delta/blob/master/protocol_rfcs/iceberg-v4-metadata.md#backreferences
 #[cfg(feature = "adaptive-metadata-in-dev")]
-#[derive(Debug, Clone, PartialEq, Eq, ToSchema, IntoStructData, TryFromStructData, Serialize, Deserialize)]
+#[derive(
+    Debug, Clone, PartialEq, Eq, ToSchema, IntoStructData, TryFromStructData, Serialize, Deserialize,
+)]
 #[serde(rename_all = "camelCase")]
 #[internal_api]
 pub(crate) struct BackReference {
@@ -1065,7 +1067,16 @@ pub(crate) struct BackReference {
 }
 
 #[derive(
-    Debug, Default, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema, IntoStructData, TryFromStructData,
+    Debug,
+    Default,
+    Clone,
+    PartialEq,
+    Eq,
+    Serialize,
+    Deserialize,
+    ToSchema,
+    IntoStructData,
+    TryFromStructData,
 )]
 #[serde(rename_all = "camelCase")]
 #[internal_api]
@@ -1275,7 +1286,16 @@ impl Add {
 }
 
 #[derive(
-    Debug, Default, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema, IntoStructData, TryFromStructData,
+    Debug,
+    Default,
+    Clone,
+    PartialEq,
+    Eq,
+    Serialize,
+    Deserialize,
+    ToSchema,
+    IntoStructData,
+    TryFromStructData,
 )]
 #[serde(rename_all = "camelCase")]
 #[internal_api]

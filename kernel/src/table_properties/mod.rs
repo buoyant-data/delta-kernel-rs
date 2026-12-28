@@ -657,9 +657,11 @@ mod tests {
         }
         let props = TableProperties::from([(ENCRYPTION_PLAINTEXT_FOOTER, "yes")].into_iter());
         assert_eq!(props.encryption_plaintext_footer, None);
-        assert!(props
-            .unknown_properties
-            .contains_key(ENCRYPTION_PLAINTEXT_FOOTER));
+        assert!(
+            props
+                .unknown_properties
+                .contains_key(ENCRYPTION_PLAINTEXT_FOOTER)
+        );
     }
 
     #[test]

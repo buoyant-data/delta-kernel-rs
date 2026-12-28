@@ -1323,6 +1323,11 @@ mod tests {
         #[case] lower_bound_us: Option<i64>,
         #[case] expected_us: &[i64],
     ) {
+        // With `nanosecond-timestamps` on, nanosecond columns read as `timestamp_nanos` rather
+        // than microseconds, so these cases do not apply.
+        if unit == TimeUnit::Nanosecond && cfg!(feature = "nanosecond-timestamps") {
+            return;
+        }
         let temp_dir = tempfile::tempdir().unwrap();
         let file_path = temp_dir.path().join("timestamps.parquet");
 
@@ -2024,9 +2029,11 @@ mod tests {
                 .unwrap();
             assert_eq!(timestamp_col.value(0), 1609459200000000000i64);
             assert_eq!(timestamp_col.value(4), 1609804800000000123i64);
-            assert!(timestamp_col
-                .timezone()
-                .is_some_and(|tz| tz.eq_ignore_ascii_case("utc")));
+            assert!(
+                timestamp_col
+                    .timezone()
+                    .is_some_and(|tz| tz.eq_ignore_ascii_case("utc"))
+            );
             col_idx += 1;
 
             // Verify timestamp column (without timezone)

@@ -567,6 +567,7 @@ impl PlanBuilder {
     ///
     /// # Example
     /// ```
+    /// # use buoyant_kernel as delta_kernel;
     /// # use std::sync::Arc;
     /// # use delta_kernel::PlanBuilder;
     /// # use delta_kernel::expressions::column_name;
@@ -682,6 +683,7 @@ impl PlanBuilder {
     ///
     /// # Example
     /// ```
+    /// # use buoyant_kernel as delta_kernel;
     /// # use delta_kernel::PlanBuilder;
     /// # use delta_kernel::expressions::column_name;
     /// # use delta_kernel::schema::schema_ref;

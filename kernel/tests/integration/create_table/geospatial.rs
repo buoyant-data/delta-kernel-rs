@@ -4,6 +4,7 @@
 //! `geospatial` feature to the protocol, and that geospatial columns are rejected as partition
 //! and clustering columns.
 
+use buoyant_kernel as delta_kernel;
 use delta_kernel::committer::FileSystemCommitter;
 use delta_kernel::schema::{
     DataType, EdgeInterpolationAlgorithm, GeographyType, GeometryType, SchemaRef, schema_ref,

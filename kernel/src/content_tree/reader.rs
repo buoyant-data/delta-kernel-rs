@@ -3837,7 +3837,8 @@ mod tests {
             ..DOUBLE_STATS
         }),
         Pred::ge(col!(TABLE_COLUMN), lit(0.0f64)),
-        LeafReadState::Skipped
+        // -0.0 and 0.0 compare equal, so a file whose values are all -0.0 can match.
+        LeafReadState::Read
     )]
     #[case::timestamp_above_max_by_more_than_a_millisecond(
         DataType::TIMESTAMP,

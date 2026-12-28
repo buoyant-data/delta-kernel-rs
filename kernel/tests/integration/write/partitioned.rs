@@ -20,7 +20,8 @@ use delta_kernel::engine::arrow_conversion::TryIntoArrow as _;
 use delta_kernel::engine::arrow_data::ArrowEngineData;
 use delta_kernel::expressions::Scalar;
 use delta_kernel::schema::{
-    DataType, IntervalDayToSecondType, IntervalYearToMonthType, StructField, StructType, schema, schema_ref,
+    DataType, IntervalDayToSecondType, IntervalYearToMonthType, StructField, StructType, schema,
+    schema_ref,
 };
 use delta_kernel::table_features::ColumnMappingMode;
 use delta_kernel::transaction::UpdateTableOperation;

@@ -7,7 +7,6 @@ use std::time::{Duration, Instant};
 
 #[cfg(feature = "internal-api")]
 use buoyant_kernel as delta_kernel;
-use delta_kernel::LogPath;
 use delta_kernel::arrow::array::{ArrayRef, Int32Array, RecordBatch, StringArray};
 use delta_kernel::checkpoint::{CheckpointSpec, V2CheckpointConfig};
 use delta_kernel::committer::FileSystemCommitter;
@@ -27,7 +26,8 @@ use delta_kernel::transaction::data_layout::DataLayout;
 use delta_kernel::transaction::{UpdateTableOperation, UpdateTableTransactionBuilder};
 use delta_kernel::{
     Engine, EngineData, FileDataReadResultIterator, FileMeta, FileSize, FileStats, KernelError,
-    KernelResult, KernelResultIterator, ParquetFooter, ParquetHandler, PredicateRef, Version,
+    KernelResult, KernelResultIterator, LogPath, ParquetFooter, ParquetHandler, PredicateRef,
+    Version,
 };
 use rstest::rstest;
 use test_utils::delta_kernel_default_engine::executor::TaskExecutor;

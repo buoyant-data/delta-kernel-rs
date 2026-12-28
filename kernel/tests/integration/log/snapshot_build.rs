@@ -376,8 +376,7 @@ async fn load_only_snapshot_rejects_metadata_reads_and_log_maintenance(
     let (engine, snapshot) = snapshot_with_advanced_crc(&["deletionVectors", feature]).await?;
 
     // THEN: file stats and hints drop that CRC, and the getters and log maintenance reject the
-    // table. A writer-only load-only feature still allows scans. `checkpoint` and
-    // `write_checksum` go through the write checks, so they report "for writes".
+    // table. A writer-only load-only feature still allows scans.
     assert!(snapshot.get_file_stats_if_present().is_none());
     assert!(snapshot.to_snapshot_hint()?.crc().is_none());
     let rows = snapshot
@@ -403,14 +402,10 @@ async fn load_only_snapshot_rejects_metadata_reads_and_log_maintenance(
         &unsupported,
     );
     assert_result_error_with_message(snapshot.clone().log_compaction_writer(0, 1), &unsupported);
-    assert_result_error_with_message(
-        snapshot.checkpoint(engine.as_ref(), None),
-        &format!("{unsupported} for writes"),
-    );
-    assert_result_error_with_message(
-        snapshot.write_checksum(engine.as_ref()),
-        &format!("{unsupported} for writes"),
-    );
+    // The #3138 revert removed the read/write gate from checksum writes, so they succeed here.
+    // Checkpoint is still rejected by the load-only check.
+    assert_result_error_with_message(snapshot.checkpoint(engine.as_ref(), None), &unsupported);
+    snapshot.write_checksum(engine.as_ref())?;
     Ok(())
 }
 

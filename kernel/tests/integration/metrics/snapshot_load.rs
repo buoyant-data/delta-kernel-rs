@@ -9,7 +9,6 @@ use std::sync::Arc;
 
 #[cfg(feature = "internal-api")]
 use buoyant_kernel as delta_kernel;
-use delta_kernel::LogPath;
 use delta_kernel::arrow::array::Int32Array;
 use delta_kernel::committer::FileSystemCommitter;
 #[cfg(feature = "internal-api")]
@@ -26,7 +25,7 @@ use delta_kernel::snapshot::{PublicationWatermark, SnapshotHint, SnapshotHintFre
 use delta_kernel::transaction::UpdateTableOperation;
 use delta_kernel::transaction::create_table::create_table;
 use delta_kernel::transaction::data_layout::DataLayout;
-use delta_kernel::{KernelError, KernelResult, Snapshot};
+use delta_kernel::{KernelError, KernelResult, LogPath, Snapshot};
 use rstest::rstest;
 use serde_json::json;
 use test_utils::delta_kernel_default_engine::DefaultEngineBuilder;

@@ -15,6 +15,7 @@
 //! in the `checkpoint_replay` span when its subscriber includes span context.
 //!
 //! ```no_run
+//! # use buoyant_kernel as delta_kernel;
 //! # fn list(snapshot: std::sync::Arc<delta_kernel::Snapshot>, engine: &dyn delta_kernel::Engine)
 //! #     -> delta_kernel::Result<()> {
 //! use delta_kernel::{expressions::column_name, scan::StatsOptions};

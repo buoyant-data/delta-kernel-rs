@@ -352,7 +352,8 @@ impl SyncPlanExecutor {
         if compression_codec.is_none() && data_page_format.is_none() {
             return Ok(options);
         }
-        let mut properties = WriterProperties::builder();
+        // Start from the kernel default codec so an unspecified codec keeps it.
+        let mut properties = WriterProperties::builder().set_compression(Compression::SNAPPY);
         if let Some(codec) = compression_codec {
             let compression = match codec {
                 ParquetCompressionCodec::Uncompressed => Compression::UNCOMPRESSED,
@@ -1249,7 +1250,7 @@ mod tests {
         #[case] expected_stats: &[&str],
         #[values(false, true)] input_has_field_ids: bool,
         #[values(
-            (None, Compression::UNCOMPRESSED),
+            (None, Compression::SNAPPY),
             (Some(ParquetCompressionCodec::Uncompressed), Compression::UNCOMPRESSED),
             (Some(ParquetCompressionCodec::Snappy), Compression::SNAPPY),
             (Some(ParquetCompressionCodec::Gzip), Compression::GZIP(Default::default())),
@@ -1505,7 +1506,7 @@ mod tests {
             let bytes = get_bytes(executor.storage.store(), &file.location)?;
             assert_parquet_physical_options(
                 bytes.clone(),
-                if page_format.is_some() { Compression::SNAPPY } else { Compression::UNCOMPRESSED },
+                Compression::SNAPPY,
                 if page_format == Some(ParquetDataPageFormat::DataPageV2) {
                     PageType::DATA_PAGE_V2
                 } else { PageType::DATA_PAGE },

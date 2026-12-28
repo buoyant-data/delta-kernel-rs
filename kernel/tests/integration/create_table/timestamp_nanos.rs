@@ -7,15 +7,15 @@
 use std::sync::Arc;
 
 use buoyant_kernel as delta_kernel;
+use delta_kernel::Result as DeltaResult;
 use delta_kernel::committer::FileSystemCommitter;
 use delta_kernel::schema::{DataType, StructField, StructType};
 use delta_kernel::snapshot::Snapshot;
 use delta_kernel::table_features::{
-    ColumnMappingMode, TableFeature, TABLE_FEATURES_MIN_READER_VERSION,
-    TABLE_FEATURES_MIN_WRITER_VERSION,
+    ColumnMappingMode, TABLE_FEATURES_MIN_READER_VERSION, TABLE_FEATURES_MIN_WRITER_VERSION,
+    TableFeature,
 };
 use delta_kernel::transaction::create_table::create_table;
-use delta_kernel::Result as DeltaResult;
 use test_utils::{
     cm_properties, multiple_nanots_ntz_schema, multiple_nanots_schema, nested_nanots_ntz_schema,
     nested_nanots_schema, test_table_setup, top_level_nanots_ntz_schema, top_level_nanots_schema,

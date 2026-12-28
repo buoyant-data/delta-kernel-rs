@@ -4,6 +4,7 @@ use std::collections::HashMap;
 use std::io::Cursor;
 use std::sync::Arc;
 
+use buoyant_kernel as delta_kernel;
 use delta_kernel::arrow::array::{Array, Int32Array, StringArray, StructArray, new_null_array};
 use delta_kernel::arrow::datatypes::{DataType as ArrowDataType, SchemaRef as ArrowSchemaRef};
 use delta_kernel::arrow::json::writer::JsonArray;

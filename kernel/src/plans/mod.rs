@@ -73,6 +73,7 @@
 //! `TryFrom<StructData, Error = KernelError>`, either manually or with these derives:
 //!
 //! ```rust
+//! # use buoyant_kernel as delta_kernel;
 //! use delta_kernel::delta_kernel_derive::{ToSchema, TryFromStructData};
 //! # use delta_kernel::plans::{Plan, PlanExecutor, PlanExecutorExt};
 //! # use delta_kernel::KernelResult;

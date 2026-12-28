@@ -17,7 +17,6 @@ pub(crate) use column_mapping::{assign_column_mapping_metadata, find_max_column_
 use delta_kernel_derive::internal_api;
 #[cfg(feature = "geo-type-in-dev")]
 pub(crate) use geospatial::{schema_contains_geospatial, validate_geospatial_feature_support};
-pub(crate) use geospatial::validate_geospatial_feature_support;
 #[cfg(feature = "nanosecond-timestamps")]
 pub(crate) use timestamp_nanos::{
     schema_contains_timestamp_nanos, validate_timestamp_nanos_feature_support,

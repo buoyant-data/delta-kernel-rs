@@ -393,6 +393,7 @@ impl CommitRange {
 /// consecutive ranges this way needs a snapshot only for the first of them:
 ///
 /// ```no_run
+/// # use buoyant_kernel as delta_kernel;
 /// # use delta_kernel::commit_range::CommitRange;
 /// # use delta_kernel::{Engine, Snapshot};
 /// # fn summarize(engine: &dyn Engine) -> delta_kernel::Result<()> {

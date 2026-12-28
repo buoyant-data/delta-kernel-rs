@@ -40,6 +40,12 @@ pub enum FfiTypeDescriptor {
     Timestamp,
     /// Timestamp without time zone type (microseconds since epoch).
     TimestampNtz,
+    /// Timestamp type with nanosecond precision (nanoseconds since epoch, UTC-adjusted).
+    #[cfg(feature = "nanosecond-timestamps")]
+    TimestampNanos,
+    /// Timestamp without time zone type with nanosecond precision (nanoseconds since epoch).
+    #[cfg(feature = "nanosecond-timestamps")]
+    TimestampNanosNtz,
     /// Decimal type with its precision and scale.
     Decimal { precision: u8, scale: u8 },
     /// Year-month interval type.
@@ -68,6 +74,10 @@ impl FfiTypeDescriptor {
                 PrimitiveType::Date => Self::Date,
                 PrimitiveType::Timestamp => Self::Timestamp,
                 PrimitiveType::TimestampNtz => Self::TimestampNtz,
+                #[cfg(feature = "nanosecond-timestamps")]
+                PrimitiveType::TimestampNanos => Self::TimestampNanos,
+                #[cfg(feature = "nanosecond-timestamps")]
+                PrimitiveType::TimestampNanosNtz => Self::TimestampNanosNtz,
                 PrimitiveType::IntervalYearMonth(_) => Self::IntervalYearMonth,
                 PrimitiveType::IntervalDayTime(_) => Self::IntervalDayTime,
                 PrimitiveType::Decimal(decimal) => Self::Decimal {
@@ -103,6 +113,10 @@ impl FfiTypeDescriptor {
             Self::Date => DataType::DATE,
             Self::Timestamp => DataType::TIMESTAMP,
             Self::TimestampNtz => DataType::TIMESTAMP_NTZ,
+            #[cfg(feature = "nanosecond-timestamps")]
+            Self::TimestampNanos => DataType::TIMESTAMP_NANOS,
+            #[cfg(feature = "nanosecond-timestamps")]
+            Self::TimestampNanosNtz => DataType::TIMESTAMP_NANOS_NTZ,
             Self::Decimal { precision, scale } => {
                 DataType::Primitive(PrimitiveType::decimal(precision, scale)?)
             }

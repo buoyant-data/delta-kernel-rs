@@ -859,7 +859,7 @@ impl<STATE, MODE: ExecutionMode> Transaction<STATE, MODE> {
             generated_columns_acknowledged: false,
             row_tracking_preservation_acknowledged: false,
             #[cfg(feature = "parquet-encryption-in-dev")]
-    #[cfg(feature = "parquet-encryption-in-dev")]
+            #[cfg(feature = "parquet-encryption-in-dev")]
             parquet_encryption_acknowledged: false,
             is_blind_append: false,
             #[cfg(feature = "adaptive-metadata-in-dev")]

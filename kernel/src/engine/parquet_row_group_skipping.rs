@@ -216,15 +216,15 @@ fn extract_min_scalar(data_type: &DataType, column: &ColumnChunkMetaData) -> Opt
         (PrimitiveType::TimestampNtz, Statistics::Int32(s)) => timestamp_from_date(s.min_opt())?,
         (PrimitiveType::TimestampNtz, _) => return None, // TODO: Int96 timestamps
         #[cfg(feature = "nanosecond-timestamps")]
-        (PrimitiveType::TimestampNanos, Statistics::Int64(s)) => {
-            Scalar::TimestampNanos(timestamp_stat_as_nanos(*s.min_opt()?, column.column_descr())?)
-        }
+        (PrimitiveType::TimestampNanos, Statistics::Int64(s)) => Scalar::TimestampNanos(
+            timestamp_stat_as_nanos(*s.min_opt()?, column.column_descr())?,
+        ),
         #[cfg(feature = "nanosecond-timestamps")]
         (PrimitiveType::TimestampNanos, _) => return None,
         #[cfg(feature = "nanosecond-timestamps")]
-        (PrimitiveType::TimestampNanosNtz, Statistics::Int64(s)) => {
-            Scalar::TimestampNanosNtz(timestamp_stat_as_nanos(*s.min_opt()?, column.column_descr())?)
-        }
+        (PrimitiveType::TimestampNanosNtz, Statistics::Int64(s)) => Scalar::TimestampNanosNtz(
+            timestamp_stat_as_nanos(*s.min_opt()?, column.column_descr())?,
+        ),
         #[cfg(feature = "nanosecond-timestamps")]
         (PrimitiveType::TimestampNanosNtz, _) => return None,
         (PrimitiveType::IntervalYearMonth(_) | PrimitiveType::IntervalDayTime(_), _) => {
@@ -283,15 +283,15 @@ fn extract_max_scalar(data_type: &DataType, column: &ColumnChunkMetaData) -> Opt
         (PrimitiveType::TimestampNtz, Statistics::Int32(s)) => timestamp_from_date(s.max_opt())?,
         (PrimitiveType::TimestampNtz, _) => return None, // TODO: Int96 timestamps
         #[cfg(feature = "nanosecond-timestamps")]
-        (PrimitiveType::TimestampNanos, Statistics::Int64(s)) => {
-            Scalar::TimestampNanos(timestamp_stat_as_nanos(*s.max_opt()?, column.column_descr())?)
-        }
+        (PrimitiveType::TimestampNanos, Statistics::Int64(s)) => Scalar::TimestampNanos(
+            timestamp_stat_as_nanos(*s.max_opt()?, column.column_descr())?,
+        ),
         #[cfg(feature = "nanosecond-timestamps")]
         (PrimitiveType::TimestampNanos, _) => return None,
         #[cfg(feature = "nanosecond-timestamps")]
-        (PrimitiveType::TimestampNanosNtz, Statistics::Int64(s)) => {
-            Scalar::TimestampNanosNtz(timestamp_stat_as_nanos(*s.max_opt()?, column.column_descr())?)
-        }
+        (PrimitiveType::TimestampNanosNtz, Statistics::Int64(s)) => Scalar::TimestampNanosNtz(
+            timestamp_stat_as_nanos(*s.max_opt()?, column.column_descr())?,
+        ),
         #[cfg(feature = "nanosecond-timestamps")]
         (PrimitiveType::TimestampNanosNtz, _) => return None,
         (PrimitiveType::IntervalYearMonth(_) | PrimitiveType::IntervalDayTime(_), _) => {

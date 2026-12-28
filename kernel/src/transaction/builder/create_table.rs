@@ -45,7 +45,7 @@ use crate::table_features::{
     strip_stray_column_mapping_metadata, validate_iceberg_compat_if_needed,
 };
 use crate::table_properties::{
-    APPEND_ONLY, CHECKPOINT_POLICY, CHECKPOINT_INTERVAL, CHECKPOINT_WRITE_STATS_AS_JSON,
+    APPEND_ONLY, CHECKPOINT_INTERVAL, CHECKPOINT_POLICY, CHECKPOINT_WRITE_STATS_AS_JSON,
     CHECKPOINT_WRITE_STATS_AS_STRUCT, COLUMN_MAPPING_MAX_COLUMN_ID, COLUMN_MAPPING_MODE,
     CheckpointPolicy, DATA_SKIPPING_NUM_INDEXED_COLS, DATA_SKIPPING_STATS_COLUMNS,
     DELETED_FILE_RETENTION_DURATION, ENABLE_CHANGE_DATA_FEED, ENABLE_DELETION_VECTORS,
@@ -60,8 +60,8 @@ use crate::table_properties::{
 };
 #[cfg(feature = "parquet-encryption-in-dev")]
 use crate::table_properties::{
-    EncryptionColumnKey, ENCRYPTION_COLUMN_KEYS, ENCRYPTION_FOOTER_KEY,
-    ENCRYPTION_KMS_CONFIGURATION, ENCRYPTION_KMS_ID, ENCRYPTION_PLAINTEXT_FOOTER,
+    ENCRYPTION_COLUMN_KEYS, ENCRYPTION_FOOTER_KEY, ENCRYPTION_KMS_CONFIGURATION, ENCRYPTION_KMS_ID,
+    ENCRYPTION_PLAINTEXT_FOOTER, EncryptionColumnKey,
 };
 use crate::transaction::create_table::CreateTableTransaction;
 use crate::transaction::data_layout::DataLayout;
@@ -682,8 +682,9 @@ fn maybe_enable_parquet_encryption(
 /// column keys need a footer key, every column must be in the schema, no column may be listed
 /// twice or under a listed ancestor, and partition and clustering columns cannot be encrypted
 /// (clustering columns need statistics, which encrypted columns cannot have, so a clustered table
-/// cannot use uniform encryption either). Columns are given as logical names, since physical names are only assigned at create; the property is
-/// rewritten to the physical names the RFC requires under column mapping.
+/// cannot use uniform encryption either). Columns are given as logical names, since physical names
+/// are only assigned at create; the property is rewritten to the physical names the RFC requires
+/// under column mapping.
 ///
 /// Returns whether any `delta.encryption.*` property is set, in which case the table's protocol
 /// must list `parquetEncryption-dev`. Exposed so engines that build their own CREATE TABLE
@@ -2001,10 +2002,9 @@ mod tests {
             (ENCRYPTION_COLUMN_KEYS.to_string(), "pii:ssn".to_string()),
         ]);
         let schema = schema! { nullable "ssn": STRING };
-        let mut validated = validate_extract_table_features_and_properties(vec![properties
-            .into_iter()
-            .collect()])
-        .unwrap();
+        let mut validated =
+            validate_extract_table_features_and_properties(vec![properties.into_iter().collect()])
+                .unwrap();
         maybe_enable_parquet_encryption(&schema, ColumnMappingMode::None, &[], &[], &mut validated)
             .unwrap();
         assert_eq!(validated.properties.len(), 5);
@@ -2018,8 +2018,7 @@ mod tests {
         );
 
         // No encryption property: nothing is enabled.
-        let mut validated =
-            validate_extract_table_features_and_properties(vec![vec![]]).unwrap();
+        let mut validated = validate_extract_table_features_and_properties(vec![vec![]]).unwrap();
         maybe_enable_parquet_encryption(&schema, ColumnMappingMode::None, &[], &[], &mut validated)
             .unwrap();
         assert!(validated.reader_features.is_empty());
@@ -2152,14 +2151,16 @@ mod tests {
         let (effective_schema, effective_mode) =
             maybe_apply_column_mapping_for_table_create(&schema, &mut validated).unwrap();
         assert_eq!(effective_mode, mode);
-        assert!(validate_encryption_properties(
-            &effective_schema,
-            mode,
-            &[],
-            &[],
-            &mut validated.properties
-        )
-        .unwrap());
+        assert!(
+            validate_encryption_properties(
+                &effective_schema,
+                mode,
+                &[],
+                &[],
+                &mut validated.properties
+            )
+            .unwrap()
+        );
 
         let stored = &validated.properties[ENCRYPTION_COLUMN_KEYS];
         if mode == ColumnMappingMode::None {

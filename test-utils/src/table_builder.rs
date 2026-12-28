@@ -1944,16 +1944,16 @@ fn scalar_for_type(data_type: &DataType, seed: usize) -> Scalar {
                     Scalar::interval_day_time(micros, *dtype)
                         .expect("test seed produced invalid interval day-time")
                 }
-            #[cfg(feature = "nanosecond-timestamps")]
-            PrimitiveType::TimestampNanos => {
-                // Nanoseconds since epoch (UTC)
-                Scalar::TimestampNanos((18000 + seed as i64) * 86_400_000_000_000)
-            }
-            #[cfg(feature = "nanosecond-timestamps")]
-            PrimitiveType::TimestampNanosNtz => {
-                // Nanoseconds since epoch (no timezone)
-                Scalar::TimestampNanosNtz((18000 + seed as i64) * 86_400_000_000_000)
-            }
+                #[cfg(feature = "nanosecond-timestamps")]
+                PrimitiveType::TimestampNanos => {
+                    // Nanoseconds since epoch (UTC)
+                    Scalar::TimestampNanos((18000 + seed as i64) * 86_400_000_000_000)
+                }
+                #[cfg(feature = "nanosecond-timestamps")]
+                PrimitiveType::TimestampNanosNtz => {
+                    // Nanoseconds since epoch (no timezone)
+                    Scalar::TimestampNanosNtz((18000 + seed as i64) * 86_400_000_000_000)
+                }
                 other => panic!("{other:?} is not a valid partition column type"),
             }
         }

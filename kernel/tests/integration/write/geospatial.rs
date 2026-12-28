@@ -3,6 +3,7 @@
 //! The default engine cannot write geospatial Parquet data, so add-file metadata is staged
 //! directly.
 
+use buoyant_kernel as delta_kernel;
 use delta_kernel::committer::FileSystemCommitter;
 use delta_kernel::schema::{
     DataType, EdgeInterpolationAlgorithm, GeographyType, GeometryType, schema_ref,

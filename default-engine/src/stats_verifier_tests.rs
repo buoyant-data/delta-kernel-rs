@@ -8,6 +8,8 @@
 mod tests {
     use std::sync::Arc;
 
+    #[cfg(feature = "nanosecond-timestamps")]
+    use delta_kernel::arrow::array::TimestampNanosecondArray;
     use delta_kernel::arrow::array::types::{
         Date32Type, Decimal128Type, Float32Type, Float64Type, Int32Type, TimestampMicrosecondType,
     };
@@ -15,8 +17,6 @@ mod tests {
         Array, ArrayRef, BinaryArray, BooleanArray, Int8Array, Int16Array, Int64Array,
         LargeStringArray, PrimitiveArray, RecordBatch, StringArray, StringViewArray, StructArray,
     };
-    #[cfg(feature = "nanosecond-timestamps")]
-    use delta_kernel::arrow::array::TimestampNanosecondArray;
     use delta_kernel::arrow::datatypes::{
         DataType as ArrowDataType, Field as ArrowField, Fields, Schema as ArrowSchema,
     };

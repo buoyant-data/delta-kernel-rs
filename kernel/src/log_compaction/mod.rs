@@ -25,6 +25,7 @@
 //! ## Example
 //!
 //! ```no_run
+//! # use buoyant_kernel as delta_kernel;
 //! # #[cfg(feature = "declarative-plans")]
 //! # fn example(engine: &dyn delta_kernel::Engine) -> delta_kernel::Result<()> {
 //! use delta_kernel::Snapshot;

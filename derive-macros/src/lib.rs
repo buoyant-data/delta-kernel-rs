@@ -99,7 +99,7 @@ fn split_kernel_prefix(input: TokenStream) -> Result<(TokenStream, TokenStream),
                 return Err(Error::new(
                     proc_macro2::Span::call_site(),
                     "missing `;` after the kernel path in column_name_segments!",
-                ))
+                ));
             }
         }
     }

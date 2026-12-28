@@ -1,7 +1,5 @@
 //! Integration tests for table maintenance operations (checkpoint, checksum).
 
-use std::sync::Arc;
-
 use buoyant_kernel as delta_kernel;
 use delta_kernel::Snapshot;
 use delta_kernel::committer::FileSystemCommitter;

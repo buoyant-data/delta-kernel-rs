@@ -24,6 +24,11 @@ use super::{
     SET_TRANSACTION_RETENTION_DURATION, TARGET_FILE_SIZE, TUNE_FILE_SIZES_FOR_REWRITES,
     strip_check_constraint_prefix,
 };
+#[cfg(feature = "parquet-encryption-in-dev")]
+use super::{
+    ENCRYPTION_COLUMN_KEYS, ENCRYPTION_FOOTER_KEY, ENCRYPTION_KMS_CONFIGURATION, ENCRYPTION_KMS_ID,
+    ENCRYPTION_PLAINTEXT_FOOTER,
+};
 use crate::table_features::{ColumnMappingMode, SET_TABLE_FEATURE_SUPPORTED_PREFIX};
 use crate::{KernelError, KernelResult};
 
@@ -132,11 +137,24 @@ const OTHER_RECOGNIZED_PROPERTIES: &[TablePropertyDef] = &[
 ];
 
 /// All known `delta.*` properties, grouped by ownership.
+/// Parquet encryption properties (experimental), accepted on CREATE. The values are checked by
+/// `create_table`'s encryption validation, which reports the detailed errors.
+#[cfg(feature = "parquet-encryption-in-dev")]
+const PARQUET_ENCRYPTION_PROPERTIES: &[TablePropertyDef] = &[
+    create_only(ENCRYPTION_KMS_ID, accept_any_value),
+    create_only(ENCRYPTION_KMS_CONFIGURATION, accept_any_value),
+    create_only(ENCRYPTION_FOOTER_KEY, accept_any_value),
+    create_only(ENCRYPTION_PLAINTEXT_FOOTER, accept_any_value),
+    create_only(ENCRYPTION_COLUMN_KEYS, accept_any_value),
+];
+
 const KNOWN_DELTA_PROPERTY_GROUPS: &[&[TablePropertyDef]] = &[
     EDITABLE_CONFIG_PROPERTIES,
     FEATURE_ENABLEMENT_PROPERTIES,
     KERNEL_MANAGED_PROPERTIES,
     OTHER_RECOGNIZED_PROPERTIES,
+    #[cfg(feature = "parquet-encryption-in-dev")]
+    PARQUET_ENCRYPTION_PROPERTIES,
 ];
 
 pub(crate) fn is_delta_property_key(key: &str) -> bool {
@@ -462,6 +480,11 @@ fn retention_or_default(
         operation.error(format!("Invalid value '{raw}' for table property '{key}'"))
     })?;
     Ok((raw.clone(), duration))
+}
+
+#[cfg(feature = "parquet-encryption-in-dev")]
+fn accept_any_value(_value: &str) -> bool {
+    true
 }
 
 fn validate_bool(value: &str) -> bool {

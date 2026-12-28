@@ -1133,7 +1133,7 @@ impl TryFrom<proto_schema::PrimitiveType> for PrimitiveType {
                     Simple::TimestampNanos | Simple::TimestampNanosNtz => {
                         return Err(KernelError::schema(
                             "timestamp_nanos types require the 'nanosecond-timestamps' feature",
-                        ))
+                        ));
                     }
                     Simple::Void => PrimitiveType::Void,
                     Simple::IntervalYearMonth => PrimitiveType::interval_year_month(

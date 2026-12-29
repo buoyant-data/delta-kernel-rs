@@ -13,12 +13,6 @@ pipeline {
     timestamps()
   }
 
-  post {
-    always {
-      sh 'cargo clean'
-    }
-  }
-
   stages {
     stage('Rust') {
       failFast true

@@ -55,6 +55,9 @@ pub enum FfiTypeDescriptor {
     /// A type this descriptor cannot reconstruct, such as a struct, array, map, variant, void,
     /// geometry, or geography.
     NonPrimitive,
+    /// Half-precision float type (16-bit IEEE 754). Reconstructing it requires the
+    /// `float16-in-dev` feature.
+    Float16,
 }
 
 impl FfiTypeDescriptor {
@@ -67,6 +70,8 @@ impl FfiTypeDescriptor {
                 PrimitiveType::Short => Self::Short,
                 PrimitiveType::Integer => Self::Integer,
                 PrimitiveType::Long => Self::Long,
+                #[cfg(feature = "float16-in-dev")]
+                PrimitiveType::Float16 => Self::Float16,
                 PrimitiveType::Float => Self::Float,
                 PrimitiveType::Double => Self::Double,
                 PrimitiveType::String => Self::String,
@@ -106,6 +111,14 @@ impl FfiTypeDescriptor {
             Self::Short => DataType::SHORT,
             Self::Integer => DataType::INTEGER,
             Self::Long => DataType::LONG,
+            #[cfg(feature = "float16-in-dev")]
+            Self::Float16 => DataType::FLOAT16,
+            #[cfg(not(feature = "float16-in-dev"))]
+            Self::Float16 => {
+                return Err(delta_kernel::KernelError::unsupported(
+                    "`float16-in-dev` feature not enabled in delta-kernel",
+                ));
+            }
             Self::Float => DataType::FLOAT,
             Self::Double => DataType::DOUBLE,
             Self::String => DataType::STRING,

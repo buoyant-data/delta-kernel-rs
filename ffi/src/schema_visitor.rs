@@ -326,6 +326,54 @@ pub unsafe extern "C" fn visit_field_byte(
     unsafe { result.into_extern_result(&*error_allocators) }
 }
 
+/// Visit a float16 field. Float16 fields store 16-bit floating point numbers.
+///
+/// Returns an error if kernel was not built with the `float16-in-dev` feature.
+///
+/// # Safety
+///
+/// `error_allocators` must be non-null, aligned, and point to an initialized [`ErrorAllocators`]
+/// for this call. Its callbacks and context must satisfy [`ErrorAllocators`]'s requirements
+/// until this call returns.
+///
+/// `state` must be valid, and `name` must reference valid UTF-8 data for the call. Non-null
+/// `metadata` must point to a valid descriptor and callback.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn visit_field_float16(
+    state: &mut KernelSchemaVisitorState,
+    name: KernelStringSlice,
+    nullable: bool,
+    metadata: *const EngineMetadata,
+    error_allocators: *const ErrorAllocators,
+) -> ExternResult<usize> {
+    let name_str = unsafe { TryFromStringSlice::try_from_slice(&name) };
+    let metadata = visit_engine_metadata(unsafe { metadata.as_ref() });
+    let result = visit_field_float16_impl(state, name_str, nullable, metadata);
+    unsafe { result.into_extern_result(&*error_allocators) }
+}
+
+#[cfg(feature = "float16-in-dev")]
+fn visit_field_float16_impl(
+    state: &mut KernelSchemaVisitorState,
+    name: KernelResult<&str>,
+    nullable: bool,
+    metadata: KernelResult<HashMap<MetadataKey, MetadataValue>>,
+) -> KernelResult<usize> {
+    visit_field_primitive_impl(state, name, PrimitiveType::Float16, nullable, metadata)
+}
+
+#[cfg(not(feature = "float16-in-dev"))]
+fn visit_field_float16_impl(
+    _state: &mut KernelSchemaVisitorState,
+    _name: KernelResult<&str>,
+    _nullable: bool,
+    _metadata: KernelResult<HashMap<MetadataKey, MetadataValue>>,
+) -> KernelResult<usize> {
+    Err(KernelError::unsupported(
+        "`float16-in-dev` feature not enabled in delta-kernel",
+    ))
+}
+
 /// Visit a float field. Float fields store 32-bit floating point numbers.
 ///
 /// # Safety
@@ -1155,6 +1203,27 @@ mod tests {
     };
     use crate::scan::visit_metadata_map;
     use crate::{KernelStringSlice, NullableCvoid};
+
+    #[cfg(not(feature = "float16-in-dev"))]
+    #[test]
+    fn float16_field_visitor_requires_feature() {
+        let mut state = KernelSchemaVisitorState::default();
+        let result = unsafe {
+            visit_field_float16(
+                &mut state,
+                KernelStringSlice::new_unsafe("f16"),
+                true,
+                null(),
+                &TEST_ERROR_ALLOCATORS,
+            )
+        };
+        assert_extern_result_error_contains(
+            result,
+            FFIKernelError::UnsupportedError,
+            "float16-in-dev",
+        );
+        assert!(state.elements.is_empty());
+    }
 
     /// Verifies annotation validation and ownership of parent and physical-field attributes.
     #[cfg(feature = "udt-in-dev")]
@@ -2248,6 +2317,7 @@ mod tests {
         //   col_byte: byte,
         //   col_double: double,
         //   col_float: float,
+        //   col_float16: f16,
         //   col_boolean: boolean,
         //   col_binary: binary,
         //   col_date: date,
@@ -2309,6 +2379,8 @@ mod tests {
             false,
             null()
         );
+        #[cfg(feature = "float16-in-dev")]
+        let col_float16 = visit_field!(float16, state, "col_float16", false, null());
         let col_decimal = visit_field!(decimal, state, "col_decimal", 10, 2, false, null());
 
         // Create array<string>
@@ -2391,6 +2463,8 @@ mod tests {
             col_timestamp_nanos,
             #[cfg(feature = "nanosecond-timestamps")]
             col_timestamp_nanos_ntz,
+            #[cfg(feature = "float16-in-dev")]
+            col_float16,
         ];
         let schema_id = ok_or_panic(unsafe {
             visit_field_struct(
@@ -2409,7 +2483,8 @@ mod tests {
         let fields: Vec<_> = schema.fields().collect();
         let expected_len = 20
             + cfg!(feature = "geo-type-in-dev") as usize * 2
-            + cfg!(feature = "nanosecond-timestamps") as usize * 2;
+            + cfg!(feature = "nanosecond-timestamps") as usize * 2
+            + cfg!(feature = "float16-in-dev") as usize;
         assert_eq!(fields.len(), expected_len);
 
         // Validate the primitive fields
@@ -2517,6 +2592,17 @@ mod tests {
                 &DataType::Primitive(PrimitiveType::TimestampNanosNtz)
             );
             assert!(!fields[nanos_base + 1].is_nullable());
+        }
+
+        #[cfg(feature = "float16-in-dev")]
+        {
+            let float16_index = expected_len - 1;
+            assert_eq!(fields[float16_index].name(), "col_float16");
+            assert_eq!(
+                fields[float16_index].data_type(),
+                &DataType::Primitive(PrimitiveType::Float16)
+            );
+            assert!(!fields[float16_index].is_nullable());
         }
     }
 

@@ -1093,12 +1093,22 @@ pub fn evaluate_predicate(
             let left = evaluate_expression(left, batch, None)?;
             let right = evaluate_expression(right, batch, None)?;
             match (left.data_type(), right.data_type()) {
-                (ArrowDataType::Float32, ArrowDataType::Float32)
+                (ArrowDataType::Float16, ArrowDataType::Float16)
+                | (ArrowDataType::Float32, ArrowDataType::Float32)
                 | (ArrowDataType::Float64, ArrowDataType::Float64)
                     if has_nonzero_ordering_literal =>
                 {
                     // Both zeros sort the same way against a nonzero literal.
                     return Ok(eval_fn(&left, &right)?);
+                }
+                (ArrowDataType::Float16, ArrowDataType::Float16) => {
+                    return compare_float_arrays::<Float16Type>(
+                        left.as_primitive(),
+                        right.as_primitive(),
+                        *op,
+                        inverted,
+                        has_non_nan_literal,
+                    );
                 }
                 (ArrowDataType::Float32, ArrowDataType::Float32) => {
                     return compare_float_arrays::<Float32Type>(
@@ -1685,6 +1695,8 @@ fn compare_float_arrays<T: ArrowPrimitiveType>(
 
 fn is_non_nan_float_literal(expr: &Expression) -> bool {
     match expr {
+        #[cfg(feature = "float16-in-dev")]
+        Expression::Literal(Scalar::Float16(value)) => !value.is_nan(),
         Expression::Literal(Scalar::Float(value)) => !value.is_nan(),
         Expression::Literal(Scalar::Double(value)) => !value.is_nan(),
         _ => false,
@@ -1693,6 +1705,8 @@ fn is_non_nan_float_literal(expr: &Expression) -> bool {
 
 fn is_nonzero_float_literal(expr: &Expression) -> bool {
     match expr {
+        #[cfg(feature = "float16-in-dev")]
+        Expression::Literal(Scalar::Float16(value)) => *value != half::f16::ZERO,
         Expression::Literal(Scalar::Float(value)) => *value != 0.0,
         Expression::Literal(Scalar::Double(value)) => *value != 0.0,
         _ => false,
@@ -1703,6 +1717,7 @@ fn is_nonzero_float_literal(expr: &Expression) -> bool {
 // retain their signed-zero bits and Arrow preserves its NaN and null semantics.
 fn normalize_comparison_zeros(array: ArrayRef) -> KernelResult<ArrayRef> {
     match array.data_type() {
+        ArrowDataType::Float16 => Ok(normalize_float_zeros::<Float16Type>(array)),
         ArrowDataType::Float32 => Ok(normalize_float_zeros::<Float32Type>(array)),
         ArrowDataType::Float64 => Ok(normalize_float_zeros::<Float64Type>(array)),
         ArrowDataType::Dictionary(_, value_type) => {
@@ -1710,7 +1725,10 @@ fn normalize_comparison_zeros(array: ArrayRef) -> KernelResult<ArrayRef> {
             while let ArrowDataType::Dictionary(_, inner) = leaf_type {
                 leaf_type = inner;
             }
-            if !matches!(leaf_type, ArrowDataType::Float32 | ArrowDataType::Float64) {
+            if !matches!(
+                leaf_type,
+                ArrowDataType::Float16 | ArrowDataType::Float32 | ArrowDataType::Float64
+            ) {
                 return Ok(array);
             }
             let dictionary = array.as_any_dictionary();

@@ -320,6 +320,9 @@ pub struct EngineExpressionVisitor {
         result_list_id: usize,
         else_list_id: usize,
     ),
+    /// Visit a 16bit `float` belonging to the list identified by `sibling_list_id`.
+    /// f16 values are represented as u16 in the C API.
+    pub visit_literal_float16: VisitLiteralFn<u16>,
 }
 
 /// Visit the expression of the passed [`SharedExpression`] Handle using the provided `visitor`.
@@ -613,6 +616,13 @@ fn visit_expression_scalar(
         Scalar::Short(val) => call!(visitor, visit_literal_short, sibling_list_id, *val),
         Scalar::Byte(val) => call!(visitor, visit_literal_byte, sibling_list_id, *val),
         Scalar::Float(val) => call!(visitor, visit_literal_float, sibling_list_id, *val),
+        #[cfg(feature = "float16-in-dev")]
+        Scalar::Float16(val) => call!(
+            visitor,
+            visit_literal_float16,
+            sibling_list_id,
+            val.to_bits()
+        ),
         Scalar::Double(val) => {
             call!(visitor, visit_literal_double, sibling_list_id, *val)
         }
@@ -878,6 +888,8 @@ mod tests {
     use delta_kernel::schema::{
         DataType, IntervalDayToSecondType, IntervalYearToMonthType, MapType, PrimitiveType,
     };
+    #[cfg(feature = "float16-in-dev")]
+    use half::f16;
     use rstest::rstest;
 
     use super::*;
@@ -886,6 +898,10 @@ mod tests {
 
     #[derive(Debug, PartialEq, Eq)]
     enum LiteralEvent {
+        Float16 {
+            sibling_list_id: usize,
+            value: u16,
+        },
         IntervalYearMonth {
             sibling_list_id: usize,
             value: i32,
@@ -940,6 +956,14 @@ mod tests {
             sibling_list_id,
             child_list_id,
             timestamp_timezone,
+        });
+    }
+
+    extern "C" fn visit_literal_float16(data: *mut c_void, sibling_list_id: usize, value: u16) {
+        let builder = unsafe { &mut *(data as *mut TestExpressionBuilder) };
+        builder.events.push(LiteralEvent::Float16 {
+            sibling_list_id,
+            value,
         });
     }
 
@@ -1096,6 +1120,7 @@ mod tests {
             visit_opaque_pred: ignore_opaque_pred,
             visit_unknown: visit_unknown_name,
             visit_case_when: ignore_case_when,
+            visit_literal_float16,
         }
     }
 
@@ -1148,6 +1173,29 @@ mod tests {
             vec![LiteralEvent::Column {
                 sibling_list_id: 0,
                 parts: vec!["a".to_string(), "b.c".to_string(), "d".to_string()],
+            }]
+        );
+    }
+
+    #[cfg(feature = "float16-in-dev")]
+    #[rstest]
+    #[case(f16::ZERO)]
+    #[case(f16::from_f32(-2.25))]
+    #[case(f16::MAX)]
+    #[case(f16::MIN)]
+    #[case(f16::NAN)]
+    fn visit_expression_uses_float16_literal_callback(#[case] value: f16) {
+        let mut builder = TestExpressionBuilder::default();
+        let mut visitor = test_visitor(&mut builder);
+
+        let top_level_id = visit_expression_internal(&lit(Scalar::Float16(value)), &mut visitor);
+
+        assert_eq!(top_level_id, 0);
+        assert_eq!(
+            builder.events,
+            vec![LiteralEvent::Float16 {
+                sibling_list_id: 0,
+                value: value.to_bits(),
             }]
         );
     }

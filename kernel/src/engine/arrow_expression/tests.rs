@@ -2,10 +2,14 @@ use std::ops::{Add, Div, Mul, Sub};
 
 use Expression as Expr;
 use Predicate as Pred;
+#[cfg(feature = "float16-in-dev")]
+use half::f16;
 use rstest::rstest;
 
 use super::*;
 use crate::KernelResult;
+#[cfg(feature = "float16-in-dev")]
+use crate::arrow::array::Float16Array;
 use crate::arrow::array::{
     Array, ArrayRef, AsArray, BinaryViewArray, BooleanArray, DictionaryArray, Float32Array,
     Float64Array, GenericStringArray, Int32Array, Int32Builder, Int64Array, ListArray,
@@ -1685,6 +1689,8 @@ fn evaluator_accepts_round_trippable_arrow_representations() {
         DataType::Int8,
         DataType::UInt8,
         DataType::Null,
+        #[cfg(feature = "float16-in-dev")]
+        DataType::Float16,
         DataType::Float32,
         DataType::Float64,
         DataType::Boolean,
@@ -1749,6 +1755,26 @@ fn assert_top_level_type_compatible(expected_type: KernelDataType, data_type: Da
 #[case::container_and_primitive(empty_struct_type(), DataType::Int32)]
 #[case::different_container_kinds(kernel_int_array_type(), arrow_int_string_map_type())]
 fn evaluator_rejects_incompatible_top_level_container_types(
+    #[case] expected_type: KernelDataType,
+    #[case] data_type: DataType,
+) {
+    let expected_schema =
+        Arc::new(StructType::try_new([StructField::nullable("value", expected_type)]).unwrap());
+    let data_schema = Schema::new(vec![Field::new("value", data_type, true)]);
+
+    assert_result_error_with_message(
+        validate_data_schema_top_level(&expected_schema, &data_schema),
+        "Expected schema type for 'value' does not match the data schema type",
+    );
+}
+
+#[cfg(feature = "float16-in-dev")]
+#[rstest]
+#[case::float16_from_float32(KernelDataType::FLOAT16, DataType::Float32)]
+#[case::float16_from_float64(KernelDataType::FLOAT16, DataType::Float64)]
+#[case::float16_from_int16(KernelDataType::FLOAT16, DataType::Int16)]
+#[case::float_from_float16(KernelDataType::FLOAT, DataType::Float16)]
+fn evaluator_rejects_incompatible_float16_types(
     #[case] expected_type: KernelDataType,
     #[case] data_type: DataType,
 ) {
@@ -1957,6 +1983,18 @@ fn test_geo_append_null_unsupported(#[case] dt: KernelDataType) {
 }
 // === Float comparisons ===
 
+fn float_scalar(data_type: &DataType, value: f64) -> Option<Scalar> {
+    match data_type {
+        #[cfg(feature = "float16-in-dev")]
+        DataType::Float16 => Some(Scalar::Float16(f16::from_f64(value))),
+        #[cfg(not(feature = "float16-in-dev"))]
+        DataType::Float16 => None,
+        DataType::Float32 => Some(Scalar::Float(value as f32)),
+        DataType::Float64 => Some(Scalar::Double(value)),
+        _ => unreachable!(),
+    }
+}
+
 #[rstest]
 #[case::equal(Expr::eq, false, [Some(true), Some(true), Some(false), Some(false), None])]
 #[case::less(Expr::lt, false, [Some(false), Some(false), Some(false), Some(true), None])]
@@ -1973,7 +2011,7 @@ fn test_float_negative_zero_comparisons(
     #[case] make_predicate: fn(Expr, Expr) -> Pred,
     #[case] inverted: bool,
     #[case] expected: [Option<bool>; 5],
-    #[values(DataType::Float32, DataType::Float64)] data_type: DataType,
+    #[values(DataType::Float16, DataType::Float32, DataType::Float64)] data_type: DataType,
     #[values(false, true)] negative_literal: bool,
     #[values(0, 2)] offset: usize,
 ) {
@@ -1982,10 +2020,8 @@ fn test_float_negative_zero_comparisons(
         .collect();
     let array = cast(&values, &data_type).unwrap().slice(offset, 5);
     let zero = if negative_literal { -0.0 } else { 0.0 };
-    let literal = match data_type {
-        DataType::Float32 => Scalar::Float(zero as f32),
-        DataType::Float64 => Scalar::Double(zero),
-        _ => unreachable!(),
+    let Some(literal) = float_scalar(&data_type, zero) else {
+        return;
     };
     let batch = RecordBatch::try_from_iter([("col", array)]).unwrap();
     let predicate = make_predicate(col!("col"), lit(literal));
@@ -2036,7 +2072,7 @@ fn test_float_positive_nan_total_ordering(
     #[case] literal: f64,
     #[case] inverted: bool,
     #[case] expected: [Option<bool>; 5],
-    #[values(DataType::Float32, DataType::Float64)] data_type: DataType,
+    #[values(DataType::Float16, DataType::Float32, DataType::Float64)] data_type: DataType,
     #[values(0.0, -0.0)] zero: f64,
 ) {
     let values = Float64Array::from(vec![
@@ -2047,10 +2083,8 @@ fn test_float_positive_nan_total_ordering(
         None,
     ]);
     let array = cast(&values, &data_type).unwrap();
-    let literal = match data_type {
-        DataType::Float32 => Scalar::Float(literal as f32),
-        DataType::Float64 => Scalar::Double(literal),
-        _ => unreachable!(),
+    let Some(literal) = float_scalar(&data_type, literal) else {
+        return;
     };
     let batch = RecordBatch::try_from_iter([("col", array)]).unwrap();
     let predicate = make_predicate(col!("col"), lit(literal));
@@ -2069,7 +2103,7 @@ fn test_float_column_comparisons(
     #[case] make_predicate: fn(Expr, Expr) -> Pred,
     #[case] inverted: bool,
     #[case] expected: [Option<bool>; 7],
-    #[values(DataType::Float32, DataType::Float64)] data_type: DataType,
+    #[values(DataType::Float16, DataType::Float32, DataType::Float64)] data_type: DataType,
 ) {
     let left = Float64Array::from(vec![
         Some(-0.0),
@@ -2142,7 +2176,7 @@ fn test_float_nan_payload_total_ordering_is_preserved() {
 
 #[rstest]
 fn test_float_dictionary_comparisons_match_plain_arrays(
-    #[values(DataType::Float32, DataType::Float64)] data_type: DataType,
+    #[values(DataType::Float16, DataType::Float32, DataType::Float64)] data_type: DataType,
     #[values(
         BinaryPredicateOp::Equal,
         BinaryPredicateOp::LessThan,
@@ -2220,11 +2254,10 @@ fn test_float_dictionary_comparisons_match_plain_arrays(
     let encoded =
         RecordBatch::try_from_iter([("left", encoded_left), ("right", encoded_right)]).unwrap();
     let right = if rhs == "literal" {
-        lit(match data_type {
-            DataType::Float32 => Scalar::Float(0.0),
-            DataType::Float64 => Scalar::Double(0.0),
-            _ => unreachable!(),
-        })
+        let Some(literal) = float_scalar(&data_type, 0.0) else {
+            return;
+        };
+        lit(literal)
     } else {
         col!("right")
     };
@@ -2317,9 +2350,19 @@ fn test_float_distinct_nullable_slices_across_bitmap_boundaries(
 #[case::all_null_f64(Arc::new(Float64Array::from(vec![None::<f64>, None, None])) as ArrayRef, 3)]
 #[case::empty_f32(Arc::new(Float32Array::from(Vec::<Option<f32>>::new())) as ArrayRef, 0)]
 #[case::all_null_f32(Arc::new(Float32Array::from(vec![None::<f32>, None, None])) as ArrayRef, 3)]
+#[cfg_attr(
+    feature = "float16-in-dev",
+    case::empty_f16(Arc::new(Float16Array::from(Vec::<Option<f16>>::new())) as ArrayRef, 0)
+)]
+#[cfg_attr(
+    feature = "float16-in-dev",
+    case::all_null_f16(Arc::new(Float16Array::from(vec![None::<f16>, None, None])) as ArrayRef, 3)
+)]
 fn test_float_cmp_empty_and_all_null(#[case] array: ArrayRef, #[case] len: usize) {
     let dtype = array.data_type().clone();
     let zero = match dtype {
+        #[cfg(feature = "float16-in-dev")]
+        DataType::Float16 => Scalar::Float16(f16::ZERO),
         DataType::Float64 => Scalar::Double(0.0),
         DataType::Float32 => Scalar::Float(0.0),
         _ => unreachable!(),

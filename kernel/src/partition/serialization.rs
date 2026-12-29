@@ -13,6 +13,8 @@
 //! [`Scalar`]: crate::expressions::Scalar
 
 use chrono::{DateTime, NaiveDate, Utc};
+#[cfg(feature = "float16-in-dev")]
+use half::f16;
 
 use crate::expressions::{
     DecimalData, IntervalDayTimeData, IntervalYearMonthData, MONTHS_PER_YEAR, Scalar,
@@ -91,6 +93,8 @@ pub fn serialize_partition_value(value: &Scalar) -> KernelResult<Option<String>>
         Scalar::Short(v) => Ok(Some(v.to_string())),
         Scalar::Integer(v) => Ok(Some(v.to_string())),
         Scalar::Long(v) => Ok(Some(v.to_string())),
+        #[cfg(feature = "float16-in-dev")]
+        Scalar::Float16(v) => Ok(Some(format_f16(*v))),
         Scalar::Float(v) => Ok(Some(format_f32(*v))),
         Scalar::Double(v) => Ok(Some(format_f64(*v))),
         Scalar::Date(days) => Ok(Some(format_date(*days)?)),
@@ -155,6 +159,12 @@ macro_rules! format_java_float {
             }
         }
     }};
+}
+
+#[cfg(feature = "float16-in-dev")]
+fn format_f16(v: f16) -> String {
+    let v: f32 = v.into();
+    format_java_float!(v)
 }
 
 fn format_f32(v: f32) -> String {
@@ -345,6 +355,7 @@ mod tests {
     #[case::row14_smallint(DataType::SHORT)]
     #[case::row22_double(DataType::DOUBLE)]
     #[case::row27_float(DataType::FLOAT)]
+    #[cfg_attr(feature = "float16-in-dev", case::float16(DataType::FLOAT16))]
     #[case::row30_boolean(DataType::BOOLEAN)]
     #[case::row34_decimal(DataType::decimal(38, 18).unwrap())]
     #[case::row39_date(DataType::DATE)]
@@ -474,6 +485,24 @@ mod tests {
     fn test_spark_ref_float(#[case] input: f32, #[case] expected: &str) {
         assert_eq!(
             serialize_partition_value(&Scalar::Float(input)).unwrap(),
+            Some(expected.to_string())
+        );
+    }
+
+    #[cfg(feature = "float16-in-dev")]
+    #[rstest]
+    #[case::zero(f16::ZERO, "0.0")]
+    #[case::neg_zero(f16::NEG_ZERO, "-0.0")]
+    #[case::nan(f16::NAN, "NaN")]
+    #[case::inf(f16::INFINITY, "Infinity")]
+    #[case::neg_inf(f16::NEG_INFINITY, "-Infinity")]
+    #[case::scientific_small(f16::MIN_POSITIVE, "6.1035156E-5")]
+    #[case::decimal(f16::from_f32(1.25), "1.25")]
+    #[case::large(f16::from_f32(1000.0), "1000.0")]
+    #[case::f16_max(f16::MAX, "65504.0")]
+    fn test_spark_ref_float16(#[case] input: f16, #[case] expected: &str) {
+        assert_eq!(
+            serialize_partition_value(&Scalar::Float16(input)).unwrap(),
             Some(expected.to_string())
         );
     }
@@ -618,6 +647,26 @@ mod tests {
     #[case::float(Scalar::Float(3.125), PrimitiveType::Float)]
     #[case::float_one(Scalar::Float(1.0), PrimitiveType::Float)]
     #[case::float_scientific(Scalar::Float(1e-4), PrimitiveType::Float)]
+    #[cfg_attr(
+        feature = "float16-in-dev",
+        case::float16(Scalar::Float16(f16::from_f32(3.125)), PrimitiveType::Float16)
+    )]
+    #[cfg_attr(
+        feature = "float16-in-dev",
+        case::float16_one(Scalar::Float16(f16::ONE), PrimitiveType::Float16)
+    )]
+    #[cfg_attr(
+        feature = "float16-in-dev",
+        case::float16_scientific(Scalar::Float16(f16::MIN_POSITIVE), PrimitiveType::Float16)
+    )]
+    #[cfg_attr(
+        feature = "float16-in-dev",
+        case::float16_max(Scalar::Float16(f16::MAX), PrimitiveType::Float16)
+    )]
+    #[cfg_attr(
+        feature = "float16-in-dev",
+        case::float16_non_dyadic(Scalar::Float16(f16::from_f32(0.1)), PrimitiveType::Float16)
+    )]
     #[case::double(Scalar::Double(3.125), PrimitiveType::Double)]
     #[case::double_max(Scalar::Double(f64::MAX), PrimitiveType::Double)]
     #[case::double_min_positive(Scalar::Double(f64::MIN_POSITIVE), PrimitiveType::Double)]

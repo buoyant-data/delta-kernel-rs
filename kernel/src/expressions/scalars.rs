@@ -7,6 +7,8 @@ use std::sync::Arc;
 use chrono::{DateTime, NaiveDate, NaiveDateTime, TimeZone, Utc};
 use delta_kernel_derive::internal_api;
 use derive_more::From;
+#[cfg(feature = "float16-in-dev")]
+use half::f16;
 use itertools::Itertools;
 use strum::AsRefStr;
 
@@ -451,6 +453,10 @@ pub enum Scalar {
     /// 8bit integer
     #[from]
     Byte(i8),
+    /// 16bit floating point
+    #[cfg(feature = "float16-in-dev")]
+    #[from]
+    Float16(f16),
     /// 32bit floating point
     #[from]
     Float(f32),
@@ -512,6 +518,8 @@ impl Scalar {
             Self::Long(_) => DataType::LONG,
             Self::Short(_) => DataType::SHORT,
             Self::Byte(_) => DataType::BYTE,
+            #[cfg(feature = "float16-in-dev")]
+            Self::Float16(_) => DataType::FLOAT16,
             Self::Float(_) => DataType::FLOAT,
             Self::Double(_) => DataType::DOUBLE,
             Self::String(_) => DataType::STRING,
@@ -653,6 +661,8 @@ impl Display for Scalar {
             Self::Long(i) => write!(f, "{i}"),
             Self::Short(i) => write!(f, "{i}"),
             Self::Byte(i) => write!(f, "{i}"),
+            #[cfg(feature = "float16-in-dev")]
+            Self::Float16(fl) => write!(f, "{fl}"),
             Self::Float(fl) => write!(f, "{fl}"),
             Self::Double(fl) => write!(f, "{fl}"),
             Self::String(s) => write!(f, "'{s}'"),
@@ -770,6 +780,10 @@ impl Scalar {
             (Short(_), _) => None,
             (Byte(a), Byte(b)) => a.partial_cmp(b),
             (Byte(_), _) => None,
+            #[cfg(feature = "float16-in-dev")]
+            (Float16(a), Float16(b)) => a.partial_cmp(b),
+            #[cfg(feature = "float16-in-dev")]
+            (Float16(_), _) => None,
             (Float(a), Float(b)) => a.partial_cmp(b),
             (Float(_), _) => None,
             (Double(a), Double(b)) => a.partial_cmp(b),
@@ -1066,6 +1080,8 @@ impl PrimitiveType {
             Short => self.parse_str_as_scalar(raw, Scalar::Short),
             Integer => self.parse_str_as_scalar(raw, Scalar::Integer),
             Long => self.parse_str_as_scalar(raw, Scalar::Long),
+            #[cfg(feature = "float16-in-dev")]
+            Float16 => self.parse_str_as_scalar(raw, Scalar::Float16),
             Float => self.parse_str_as_scalar(raw, Scalar::Float),
             Double => self.parse_str_as_scalar(raw, Scalar::Double),
             Void => Err(self.parse_error(raw)),
@@ -1898,6 +1914,61 @@ mod tests {
         );
     }
 
+    #[cfg(feature = "float16-in-dev")]
+    #[test]
+    fn test_float16_parse() {
+        let assert_float16_eq = |raw, expected: f16| {
+            let scalar = PrimitiveType::Float16.parse_scalar(raw).unwrap();
+            assert_eq!(scalar, Scalar::Float16(expected));
+        };
+        assert_float16_eq("1.5", f16::from_f32(1.5));
+        assert_float16_eq("-2.25", f16::from_f32(-2.25));
+        assert_float16_eq("0", f16::from_f32(0.0));
+        assert_float16_eq("inf", f16::INFINITY);
+        assert_float16_eq("-inf", f16::NEG_INFINITY);
+
+        // Empty string parses as null
+        assert_eq!(
+            PrimitiveType::Float16.parse_scalar("").unwrap(),
+            Scalar::Null(DataType::FLOAT16),
+        );
+
+        // NaN parses, but NaN != NaN, so verify via is_nan()
+        let Scalar::Float16(parsed) = PrimitiveType::Float16.parse_scalar("NaN").unwrap() else {
+            panic!("Expected Float16 scalar");
+        };
+        assert!(parsed.is_nan());
+
+        // Unparseable input fails
+        PrimitiveType::Float16
+            .parse_scalar("not a number")
+            .expect_err("should have failed");
+    }
+
+    #[cfg(feature = "float16-in-dev")]
+    #[test]
+    fn test_partial_eq_cmp_float16() {
+        test_partial_eq(
+            Scalar::Float16(f16::from_f32(1.0)),
+            Scalar::Float16(f16::from_f32(2.0)),
+            DataType::FLOAT16,
+        );
+        test_partial_cmp(
+            Scalar::Float16(f16::from_f32(1.0)),
+            Scalar::Float16(f16::from_f32(2.0)),
+            DataType::FLOAT16,
+        );
+
+        let nan = Scalar::Float16(f16::NAN);
+        let one = Scalar::Float16(f16::from_f32(1.0));
+        assert_eq!(nan.logical_partial_cmp(&nan), None);
+        assert_eq!(nan.logical_partial_cmp(&one), None);
+        assert_eq!(one.logical_partial_cmp(&nan), None);
+        assert!(!nan.logical_eq(&nan));
+        assert!(!nan.logical_eq(&one));
+        assert!(!one.logical_eq(&nan));
+    }
+
     #[test]
     fn into_scalar_matches_to_data_type() {
         assert_into_scalar_matches_to_data_type(true);
@@ -1905,6 +1976,8 @@ mod tests {
         assert_into_scalar_matches_to_data_type(1i16);
         assert_into_scalar_matches_to_data_type(1i32);
         assert_into_scalar_matches_to_data_type(1i64);
+        #[cfg(feature = "float16-in-dev")]
+        assert_into_scalar_matches_to_data_type(f16::from_f32(1.0));
         assert_into_scalar_matches_to_data_type(1.0f32);
         assert_into_scalar_matches_to_data_type(1.0f64);
         assert_into_scalar_matches_to_data_type("x".to_string());
